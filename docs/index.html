@@ -9,7 +9,7 @@
   --bg:#0a0a0b; --surface:#17181d; --surface2:#1f2026;
   --accent:#d4af37; --on-accent:#171300;
   --text:#ececf1; --dim:#9a9aa5; --border:#26272e;
-  --red:#e5484d; --blue:#4a9eff; --green:#3fb97f; --orange:#ff8c24;
+  --red:#e5484d; --blue:#4a9eff; --green:#3fb97f; --orange:#ff8c24; --purple:#c4b5fd;
 }
 *{box-sizing:border-box}
 html{color-scheme:dark}
@@ -137,7 +137,7 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .conc-lbl{color:var(--dim);font-size:11.5px}
 .conc-top b{color:var(--accent)}
 .conc-hole b{color:var(--orange)}
-.conc-danger b{color:var(--red)}
+.conc-danger b{color:var(--purple)}
 
 /* JRA official 8 gate colors */
 .umaban{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
@@ -155,6 +155,7 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .dim{color:var(--dim)} .small{font-size:12px}
 .gold-text{color:var(--accent);font-weight:700}
 .red-text{color:var(--red);font-weight:700}
+.purple-text{color:var(--purple);font-weight:700}
 .empty{border:1px dashed var(--border);border-radius:10px;padding:18px 12px;
   text-align:center;color:var(--dim);margin:10px 0}
 
@@ -171,7 +172,7 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .badge-D{background:#22232a;color:var(--dim)}
 .badge-course{background:var(--red);color:#fff}
 .badge-hole{background:var(--orange);color:#171300}
-.badge-danger{background:var(--red);color:#fff}
+.badge-danger{background:rgba(167,139,250,.22);color:#c4b5fd;border:1px solid #8b5cf6}
 .badge-fin1{background:#d4af37;color:#171300}
 .badge-fin2{background:#a8b2c1;color:#14161a}
 .badge-fin3{background:#b87333;color:#fff}
@@ -199,6 +200,15 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 details{margin:10px 0}
 summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6px 0}
 .note{font-size:11.5px;color:var(--dim);margin:10px 0}
+.guide-box{margin:4px 0 6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 10px}
+.guide-box summary{font-size:12px;font-weight:600;color:var(--dim);padding:3px 0;list-style:none}
+.guide-box summary::-webkit-details-marker{display:none}
+.guide-box[open] summary{color:var(--accent);margin-bottom:6px}
+.guide-list{margin:0 0 6px;padding-left:16px;font-size:12px;color:var(--dim);line-height:1.6}
+.guide-list li{margin-bottom:4px}
+.guide-list b{color:var(--text)}
+.site-footer{max-width:960px;margin:16px auto 0;padding:10px 12px 4px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--dim);text-align:center}
 .tab{display:none}
 .tab.on{display:block}
 
@@ -258,6 +268,18 @@ body.static-mode #btnTestJbis{display:none!important}
 <div id="toastWrap"></div>
 
 <main>
+  <details class="guide-box">
+    <summary>ℹ 指数を使う上での注意点</summary>
+    <ul class="guide-list">
+      <li><b>前走G1・重賞からの格下げ馬は低めに出やすい</b>：直近走の着順・着差の影響が大きいため、格上戦で大敗して自己条件に戻ってきた馬は本来の実力より指数が低く表示されることがあります。</li>
+      <li><b>昇級初戦・連勝中の馬は控えめに出る傾向がある</b>：クラス補正の仕様上、現級で善戦を続ける馬が高く評価されやすく、下級条件を勝ち上がったばかりの勢いある馬は指数が伸び切らないことがあります。</li>
+      <li><b>「👀 人気先行」を機械的に消さない</b>：過去走の数字は低くても上位人気に推されている馬は、調教・素質・前走の不利など戦績に表れない買い材料を市場が評価しているケースが多くあります。近走の敗因とあわせて確認してください。</li>
+      <li><b>2歳戦・新馬戦・条件替わりは参考程度に</b>：過去走データが少ないレースや芝⇔ダート替わりでは精度が下がります。信頼度バッジ（<code>★高信頼</code> / <code>⚠データ不足</code>）を目安にしてください。</li>
+      <li><b>馬場バイアスは当日の進行に応じて反映</b>：当日のトラックバイアスは終了済みレースの結果から集計するため、午前中の早いレース（1〜3R）は未反映の暫定値になります。</li>
+      <li><b>EV（期待値）はオッズ変動で変わる</b>：確定前のオッズで算出しているため、発走直前のオッズ変動によってEVの基準（1.00前後）が入れ替わることがあります。</li>
+    </ul>
+  </details>
+
   <section class="tab" id="tab-picks">
     <div id="picksEmpty" class="empty">勝負レースの抽出データがありません。<br>
       出馬表・オッズを取得すると高信頼レースから自動抽出します。</div>
@@ -278,7 +300,7 @@ body.static-mode #btnTestJbis{display:none!important}
       <div class="pills" id="sortPills"></div>
       <div id="raceCards"></div>
     </div>
-    <p class="note">コース適性はこのサイト独自の計算（同場・同芝ダ2走以上かつ全3走以上）。危険な人気馬＝1〜3人気・指数5位以下・EV0.75未満、穴サイン＝5人気以下（または10倍以上）・指数3位以内・EV1.0以上。指数・AI勝率・EVは参考値です。</p>
+    <p class="note">コース適性はこのサイト独自の計算（同場・同芝ダ2走以上かつ全3走以上）。👀 人気先行＝1〜3人気・指数6位以下（10頭以下は5位以下）・EV0.65未満（前走格上戦からの戻り除外）、穴サイン＝5人気以下（または10倍以上）・指数3位以内・EV1.0以上。指数・AI勝率・EVは参考値です。</p>
   </section>
 
   <section class="tab" id="tab-value">
@@ -318,6 +340,10 @@ body.static-mode #btnTestJbis{display:none!important}
     </details>
   </section>
 </main>
+
+<footer class="site-footer">
+  ※本サイトの指数・EVは独自算出の参考指標であり、的中や利益を保証するものではありません。馬券の購入は自己責任でお願いいたします。
+</footer>
 
 <script>
 "use strict";
@@ -582,10 +608,10 @@ function renderPicksTab(){
         }
         if(it.dangers.length){
           const dTxt = it.dangers.slice(0, 2).map((h) =>
-            '<span class="red-text">' + h.number + '.' + esc(h.name) + '</span>' + finishBadge(h.result_finish) +
+            '<span class="purple-text">' + h.number + '.' + esc(h.name) + '</span>' + finishBadge(h.result_finish) +
             '(' + (h.popularity || '-') + '人気)'
           ).join(' / ');
-          html += '<span>⚠ 危険人気: ' + dTxt + '</span>';
+          html += '<span>👀 人気先行: ' + dTxt + '</span>';
         }
         html += '</div>';
       }
@@ -751,7 +777,7 @@ function renderIndexTab(){
   };
   mkChip('🔥 勝負レース: <b style="color:var(--orange)">' + pickCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
   mkChip('EV1.0+: <b class="gold-text">' + evPlus + '頭</b>', "ev", () => switchTab("tab-value"));
-  mkChip('危険人気: <b class="red-text">' + dangerousList.length + '頭</b>', "danger", () => {
+  mkChip('👀 人気先行: <b class="purple-text">' + dangerousList.length + '頭</b>', "danger", () => {
     openDrawer = (openDrawer === "danger") ? null : "danger";
     renderIndexTab();
   });
@@ -764,7 +790,7 @@ function renderIndexTab(){
   if(openDrawer === "course" || openDrawer === "danger"){
     dr.classList.add("on");
     const items = openDrawer === "course" ? courseList : dangerousList;
-    const title = openDrawer === "course" ? venue.name + " コース適性 S/A" : venue.name + " 危険な人気馬";
+    const title = openDrawer === "course" ? venue.name + " コース適性 S/A" : venue.name + " 👀 人気先行（要確認）";
     dr.innerHTML = '<div class="sum-drawer-head"><span>' + esc(title) + '（' + items.length + '頭）</span>' +
       '<button class="small" id="closeDrawer">閉じる</button></div><div class="sum-drawer-list" id="drawerList"></div>';
     $("closeDrawer").addEventListener("click", () => { openDrawer = null; renderIndexTab(); });
@@ -846,7 +872,7 @@ function renderIndexTab(){
     head += '<div class="conclusion-bar">' +
       '<span class="conc-item conc-top"><span class="conc-lbl">◎ 指数1位:</span><b>' + topTxt + '</b></span>' +
       '<span class="conc-item conc-hole"><span class="conc-lbl">🔥 穴:</span><b>' + holeTxt + '</b></span>' +
-      '<span class="conc-item conc-danger"><span class="conc-lbl">⚠ 危険:</span><b>' + dangerTxt + '</b></span>' +
+      '<span class="conc-item conc-danger"><span class="conc-lbl">👀 人気先行:</span><b>' + dangerTxt + '</b></span>' +
       '</div>';
   }
 
@@ -882,7 +908,7 @@ function renderIndexTab(){
       : "指数 —";
     let line1 = '<div class="horse-line1">' + umabanBadge(h.frame, h.number) +
       '<span class="horse-name">' + esc(h.name) + "</span>" + finishBadge(h.result_finish);
-    if(h.dangerous) line1 += '<span class="badge badge-danger">危険</span>';
+    if(h.dangerous) line1 += '<span class="badge badge-danger" title="指数は低めだが上位人気。調教・素質・昇級の勢い等を要確認">👀 人気先行</span>';
     if(h.hole) line1 += '<span class="badge badge-hole">穴</span>';
     line1 += (h.edge_grade ? gradeBadge(h.edge_grade, "edge") : "");
     line1 += '<span class="dim small">' + esc(h.jockey || "") +
