@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRACK EDGE</title>
+<style>
+:root{
+  --bg:#0a0a0b; --surface:#17181d; --surface2:#1f2026;
+  --accent:#d4af37; --on-accent:#171300;
+  --text:#ececf1; --dim:#9a9aa5; --border:#26272e;
+  --red:#e5484d; --blue:#4a9eff; --green:#3fb97f;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:14px;line-height:1.5;padding-bottom:64px}
+button{min-height:32px;cursor:pointer;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);border-radius:8px;padding:6px 12px}
+button:disabled{opacity:.5;cursor:wait}
+button.gold{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+button.small{padding:3px 8px;font-size:12px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:10px 12px 8px}
+header h1{margin:0;font-size:18px;letter-spacing:.08em;color:var(--accent)}
+header h1 span{color:var(--text);font-size:12px;letter-spacing:0}
+.head-date{color:var(--dim);font-size:12px;margin:2px 0 8px}
+.head-btns{display:flex;gap:8px;flex-wrap:wrap}
+.head-btns button{flex:1;white-space:nowrap}
+#progress{display:none;margin-top:8px}
+#progress.on{display:block}
+.bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar > div{height:100%;background:var(--accent);width:0%;transition:width .3s}
+#progressText{font-size:12px;color:var(--dim);margin-top:4px}
+#banner{display:none;margin:10px 12px 0;padding:8px 10px;border:1px solid var(--accent);
+  border-radius:8px;background:var(--surface);font-size:13px}
+#banner.on{display:block}
+#backoff{display:none;margin:10px 12px 0;padding:8px 10px;border:1px solid var(--red);
+  border-radius:8px;background:var(--surface);font-size:13px;color:#ffb4b6}
+#backoff.on{display:block}
+#msg{margin:10px 12px 0;font-size:13px;color:var(--dim);min-height:1em}
+main{max-width:768px;margin:0 auto;padding:0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--border);border-radius:999px;padding:4px 12px;
+  background:var(--surface);color:var(--dim)}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:15px}
+.card h3{margin:0 0 4px;font-size:14px}
+.dim{color:var(--dim)} .small{font-size:12px}
+.gold-text{color:var(--accent);font-weight:700}
+.red-text{color:var(--red);font-weight:700}
+.empty{border:1px dashed var(--border);border-radius:10px;padding:18px 12px;
+  text-align:center;color:var(--dim);margin:12px 0}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pill{border:1px solid var(--border);border-radius:999px;padding:4px 10px;
+  background:var(--surface);color:var(--dim);font-size:12px}
+.pill.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.race-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.race-chip{border:1px solid var(--border);border-radius:8px;padding:4px 8px;
+  background:var(--surface);color:var(--dim);font-size:12px}
+.race-chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.race-chip.faded{opacity:.45}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sum-box{flex:1;min-width:90px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:6px 8px;font-size:12px}
+.sum-box b{font-size:15px}
+.horse{border-top:1px solid var(--border);padding:8px 0}
+.horse:first-of-type{border-top:none}
+.horse-line1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.horse-line2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:2px}
+.horse-num{font-weight:700;min-width:1.6em;color:var(--accent)}
+.horse-name{font-weight:700;font-size:15px}
+.badge{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;line-height:1.6}
+.badge-S{background:#d4af37;color:#171300}
+.badge-A{background:#8a6d1f;color:#fff}
+.badge-B{background:#3a3b44;color:var(--text)}
+.badge-C{background:#2c2d34;color:var(--dim)}
+.badge-D{background:#22232a;color:var(--dim)}
+.badge-course{background:var(--red);color:#fff}
+.badge-hole{background:var(--accent);color:var(--on-accent)}
+.badge-danger{background:var(--red);color:#fff}
+.badge-fin1{background:#d4af37;color:#171300}
+.badge-fin2{background:#a8b2c1;color:#14161a}
+.badge-fin3{background:#b87333;color:#fff}
+.badge-na{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.ev-high{color:var(--accent);font-weight:700}
+.past{font-size:12px;color:var(--dim);margin-top:4px;display:none}
+.past.on{display:block}
+.past table{width:100%;border-collapse:collapse}
+.past td,.past th{border-bottom:1px solid var(--border);padding:3px 4px;text-align:left}
+.value-row{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;
+  border-top:1px solid var(--border);padding:8px 0;font-size:13px}
+.value-row:first-of-type{border-top:none}
+.wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.wx-card h3{margin:0 0 2px;font-size:14px;color:var(--accent)}
+.diag{font-size:12px;overflow-x:auto}
+.diag table{width:100%;border-collapse:collapse}
+.diag td,.diag th{border-bottom:1px solid var(--border);padding:3px 4px;text-align:left;vertical-align:top}
+.diag .ok{color:var(--green)} .diag .ng{color:var(--red)}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6px 0}
+.note{font-size:12px;color:var(--dim);margin:12px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:none;background:none;border-radius:0;padding:10px 0 12px;
+  color:var(--dim);font-size:13px;min-height:48px}
+nav button.on{color:var(--accent);font-weight:700}
+.tab{display:none}
+.tab.on{display:block}
+body.static-mode .head-btns,
+body.static-mode #btnPrevDay,
+body.static-mode #btnNextDay,
+body.static-mode #btnRefreshAll,
+body.static-mode #venueDayBtns,
+body.static-mode #raceCards button[data-act],
+body.static-mode #btnWeather,
+body.static-mode #btnBaba,
+body.static-mode #btnResults,
+body.static-mode #btnTestJbis{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>TRACK EDGE <span>JRAダッシュボード</span></h1>
+  <div class="head-date" id="headDate">開催未取得</div>
+  <div class="head-btns">
+    <button id="btnPrevDay">◀ 前の開催日へ</button>
+    <button id="btnNextDay">📅 次の開催日へ切り替え</button>
+    <button id="btnRefreshAll" class="gold">🔄 全レース全情報更新</button>
+  </div>
+  <div id="progress"><div class="bar"><div id="progressBar"></div></div>
+    <div id="progressText"></div></div>
+</header>
+<div id="backoff"></div>
+<div id="banner"></div>
+<div id="msg"></div>
+
+<main>
+  <div class="chips" id="venueChips"></div>
+
+  <section class="tab on" id="tab-index">
+    <div id="indexEmpty" class="empty">レース情報はまだ取得していません。<br>
+      ヘッダーの「全レース全情報更新」を押して取得してください。</div>
+    <div id="indexBody" style="display:none">
+      <div class="summary" id="summaryBoxes"></div>
+      <div class="race-chips" id="raceChips"></div>
+      <div class="pills" id="sortPills"></div>
+      <div id="raceCards"></div>
+    </div>
+    <p class="note">コース適性はこのサイト独自の計算（同場・同芝ダ2走以上かつ全3走以上）であり、サンプル不足時は「データ不足」と表示します。危険な人気馬＝1〜3番人気かつ（EV0.70未満またはコース適性E）、穴サイン＝7番人気以下かつEV1.20以上・指数50以上。指数・AI勝率・EVは参考値であり、的中や利益を保証するものではありません。</p>
+  </section>
+
+  <section class="tab" id="tab-value">
+    <div class="card">
+      <h2>🔥 妙味馬まとめ</h2>
+      <div class="dim small">EV（期待値）の高い馬を、全開催場を横断してEV降順に表示します。</div>
+      <div id="venueDayBtns" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div id="unannouncedNote" class="card" style="display:none;border-color:var(--accent)">
+      オッズ未発表のレースがあります。そのレースはEVなし（指数とAI勝率のみ）です。
+    </div>
+    <div id="valueEmpty" class="empty">EVを計算できる馬がまだありません。<br>
+      「1日分一気に取得」または「全レース全情報更新」で出馬表とオッズを取得してください。</div>
+    <div id="valueList"></div>
+  </section>
+
+  <section class="tab" id="tab-weather">
+    <div class="card">
+      <h2>🌤 天気・馬場</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnWeather">天気を更新</button>
+        <button id="btnBaba">馬場情報を更新</button>
+      </div>
+      <div class="dim small" id="wxFetchedAt" style="margin-top:6px"></div>
+    </div>
+    <div class="wx-grid" id="wxGrid"></div>
+    <p class="note">天気データ出典：Open-Meteo（CC BY 4.0） / レースデータ：netkeiba</p>
+    <details id="diagPanel">
+      <summary>🔧 取得診断パネル</summary>
+      <div class="card diag" id="diagBody"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+        <button id="btnResults" class="small">当日バイアス結果を取得（最大5R）</button>
+        <button id="btnTestJbis" class="small">JBIS疎通テスト</button>
+      </div>
+      <div class="dim small" id="testResult"></div>
+      <div class="dim small">リクエスト間隔 6〜8秒ランダム（直列）。403で即時停止し、20分間のバックオフに入ります。</div>
+    </details>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="tab-index" class="on">📊 指数・出馬表</button>
+  <button data-tab="tab-value">🔥 妙味馬まとめ</button>
+  <button data-tab="tab-weather">🌤 天気・馬場</button>
+</nav>
+
+<script>
+"use strict";
+let state = null;
+let selectedVenue = null;
+let selectedRace = 1;
+let sortMode = "number"; // number | index | ev | popularity | course
+let pollTimer = null;
+let autoSelectedDate = null;
+let isStaticMode = false;
+
+const $ = (id) => document.getElementById(id);
+
+function todayJstStr(){
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(jst.getUTCDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+function nowJstMinutes(){
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  return jst.getUTCHours() * 60 + jst.getUTCMinutes();
+}
+function parseStartMin(t){
+  if(!t) return null;
+  const m = String(t).match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if(isNaN(hh) || isNaN(mm) || hh > 23 || mm > 59) return null;
+  return hh * 60 + mm;
+}
+function findNextRaceInVenue(venue, nowMin){
+  const races = (venue && venue.races) || [];
+  if(!races.length) return 1;
+  let best = null;
+  races.forEach((r) => {
+    const m = parseStartMin(r.start_time);
+    if(m != null && m >= nowMin){
+      if(!best || m < best.m || (m === best.m && r.race_no < best.race_no)){
+        best = {m, race_no: r.race_no};
+      }
+    }
+  });
+  return best ? best.race_no : races[races.length - 1].race_no;
+}
+function selectNextUpcomingRace(day){
+  if(!day || !day.venues || !day.venues.length) return;
+  if(day.date !== todayJstStr()){
+    selectedVenue = day.venues[0].name;
+    selectedRace = 1;
+    return;
+  }
+  const nowMin = nowJstMinutes();
+  let best = null;
+  day.venues.forEach((v) => {
+    (v.races || []).forEach((r) => {
+      const m = parseStartMin(r.start_time);
+      if(m != null && m >= nowMin){
+        if(!best || m < best.m){
+          best = {venue: v.name, race_no: r.race_no, m};
+        }
+      }
+    });
+  });
+  if(best){
+    selectedVenue = best.venue;
+    selectedRace = best.race_no;
+  }else{
+    const v0 = day.venues[0];
+    selectedVenue = v0.name;
+    selectedRace = (v0.races && v0.races.length) ? v0.races[v0.races.length - 1].race_no : 1;
+  }
+}
+
+function fmtTime(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showMsg(text){ $("msg").textContent = text || ""; }
+
+async function api(path, body){
+  const res = await fetch(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : "{}",
+  });
+  return res.json();
+}
+
+async function refreshState(){
+  try{
+    const res = await fetch("/api/state");
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    state = await res.json();
+    isStaticMode = false;
+    document.body.classList.remove("static-mode");
+    render();
+    return;
+  }catch(e){}
+  try{
+    const res2 = await fetch("./state.json?t=" + Date.now());
+    if(!res2.ok) throw new Error("HTTP " + res2.status);
+    state = await res2.json();
+    isStaticMode = true;
+    document.body.classList.add("static-mode");
+    showMsg("閲覧専用モード（PCで更新した最新データを表示中）");
+    render();
+  }catch(e2){
+    showMsg("サーバーに接続できません。server.py が起動しているか確認してください。");
+  }
+}
+
+function startPolling(){
+  if(pollTimer) return;
+  pollTimer = setInterval(async () => {
+    await refreshState();
+    if(!state || !state.progress || !state.progress.running){
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }, 2000);
+}
+
+function switchTab(name){
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === name));
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function render(){
+  if(!state) return;
+  if(state.race_day && state.race_day.date && autoSelectedDate !== state.race_day.date){
+    selectNextUpcomingRace(state.race_day);
+    autoSelectedDate = state.race_day.date;
+  }
+  renderHeader();
+  renderVenueChips();
+  renderIndexTab();
+  renderValueTab();
+  renderWeatherTab();
+  renderDiag();
+}
+
+function renderHeader(){
+  const day = state.race_day;
+  $("headDate").textContent = day
+    ? day.date.replace(/-/g, "/") + " の開催" + (state.day_finished ? "（全レース終了）" : "")
+    : "開催未取得";
+  const p = state.progress || {};
+  const prog = $("progress");
+  if(p.running){
+    prog.classList.add("on");
+    const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+    $("progressBar").style.width = pct + "%";
+    $("progressText").textContent = (p.current || "更新中") + "（" + p.done + "/" + p.total + "）";
+    startPolling();
+  }else{
+    prog.classList.remove("on");
+    if(!isStaticMode && p.stopped_reason) showMsg(p.stopped_reason);
+  }
+  const bo = $("backoff");
+  const remain = (state.gate && state.gate.backoff_remaining_sec) || 0;
+  if(remain > 0){
+    bo.classList.add("on");
+    bo.textContent = "取得はバックオフ中です（残り約" + Math.ceil(remain / 60) + "分）。" +
+      (state.gate.backoff_reason || "") + " 前回のデータを表示しています。";
+  }else{
+    bo.classList.remove("on");
+  }
+  const bn = $("banner");
+  if(state.banner && state.banner.text){
+    bn.classList.add("on");
+    bn.textContent = state.banner.text;
+  }else{
+    bn.classList.remove("on");
+  }
+}
+
+function renderVenueChips(){
+  const box = $("venueChips");
+  const day = state.race_day;
+  const venues = day ? day.venues : state.venues;
+  if(!selectedVenue && venues.length) selectedVenue = venues[0].name;
+  box.innerHTML = "";
+  venues.forEach((v) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (v.name === selectedVenue ? " on" : "");
+    b.textContent = v.name;
+    b.addEventListener("click", () => {
+      selectedVenue = v.name;
+      selectedRace = (day && day.date === todayJstStr()) ? findNextRaceInVenue(v, nowJstMinutes()) : 1;
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+
+function currentVenue(){
+  const day = state.race_day;
+  if(!day) return null;
+  return day.venues.find((v) => v.name === selectedVenue) || day.venues[0] || null;
+}
+
+function gradeBadge(grade, kind){
+  if(!grade) return '<span class="badge badge-na">データ不足</span>';
+  const cls = kind === "course" ? "badge-course" : "badge-" + grade;
+  return '<span class="badge ' + cls + '">' + esc(grade) + '</span>';
+}
+
+function finishBadge(fin){
+  return (fin === 1 || fin === 2 || fin === 3)
+    ? '<span class="badge badge-fin' + fin + '">' + fin + '着</span>'
+    : "";
+}
+
+function sortHorses(horses){
+  const arr = horses.slice();
+  if(sortMode === "index"){
+    arr.sort((a, b) => (b.index == null ? -1 : a.index == null ? 1 : b.index - a.index));
+  }else if(sortMode === "ev"){
+    arr.sort((a, b) => (b.ev == null ? -1 : a.ev == null ? 1 : b.ev - a.ev));
+  }else if(sortMode === "popularity"){
+    arr.sort((a, b) => (a.popularity == null ? 1 : b.popularity == null ? -1 : a.popularity - b.popularity));
+  }else if(sortMode === "course"){
+    arr.sort((a, b) => ((b.course && b.course.score) || 0) - ((a.course && a.course.score) || 0));
+  }else{
+    arr.sort((a, b) => a.number - b.number);
+  }
+  return arr;
+}
+
+function renderIndexTab(){
+  const day = state.race_day;
+  const empty = $("indexEmpty"), body = $("indexBody");
+  if(!day || !day.venues.length){
+    empty.style.display = "block"; body.style.display = "none"; return;
+  }
+  const venue = currentVenue();
+  if(!venue){ empty.style.display = "block"; body.style.display = "none"; return; }
+  empty.style.display = "none"; body.style.display = "block";
+
+  let cSA = 0, evPlus = 0;
+  const dangerous = [];
+  venue.races.forEach((r) => {
+    (r.horses || []).forEach((h) => {
+      const cg = h.course && h.course.grade;
+      if(cg === "S" || cg === "A") cSA++;
+      if(h.ev != null && h.ev >= 1.0) evPlus++;
+      if(h.dangerous) dangerous.push(r.race_no + "R " + h.number + "番 " + h.name);
+    });
+  });
+  $("summaryBoxes").innerHTML =
+    '<div class="sum-box">コース適性 S/A<br><b>' + cSA + '頭</b></div>' +
+    '<div class="sum-box">EV 1.00以上<br><b class="gold-text">' + evPlus + '頭</b></div>' +
+    '<div class="sum-box">危険な人気馬<br><b class="red-text">' + dangerous.length + '頭</b>' +
+    (dangerous.length ? '<br><span class="red-text">' + esc(dangerous.slice(0, 6).join("、")) + '</span>' : '') + '</div>';
+
+  const rc = $("raceChips");
+  rc.innerHTML = "";
+  venue.races.forEach((r) => {
+    const b = document.createElement("button");
+    const fetched = r.horses && r.horses.length > 0;
+    b.className = "race-chip" + (r.race_no === selectedRace ? " on" : "") + (fetched ? "" : " faded");
+    b.textContent = r.race_no + "R" + (r.start_time ? " " + r.start_time : "");
+    b.addEventListener("click", () => { selectedRace = r.race_no; render(); });
+    rc.appendChild(b);
+  });
+
+  const pills = [["number","馬番順"],["index","指数順"],["ev","EV順"],["popularity","人気順"],["course","コース適性順"]];
+  const sp = $("sortPills");
+  sp.innerHTML = "";
+  pills.forEach(([mode, label]) => {
+    const b = document.createElement("button");
+    b.className = "pill" + (sortMode === mode ? " on" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { sortMode = mode; render(); });
+    sp.appendChild(b);
+  });
+
+  const race = venue.races.find((r) => r.race_no === selectedRace) || venue.races[0];
+  const box = $("raceCards");
+  box.innerHTML = "";
+  if(!race) return;
+  const card = document.createElement("div");
+  card.className = "card";
+  const horses = race.horses || [];
+  let head = "<h2>" + esc(venue.name) + race.race_no + "R" + (race.start_time ? " " + esc(race.start_time) + "発走" : "") + "</h2>";
+  head += '<div class="dim small">' +
+    (race.title ? esc(race.title) + " " : "") +
+    (race.surface ? esc(race.surface) + (race.distance || "") + "m " : "") +
+    (race.bias_reflected ? "当日バイアス反映済み" : "当日バイアス未反映") + "<br>" +
+    "出馬表: " + (race.card_fetched_at ? fmtTime(race.card_fetched_at) : "未取得") +
+    " オッズ: " + (race.odds_fetched_at ? fmtTime(race.odds_fetched_at) : "未取得") + "</div>";
+  head += '<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">' +
+    (horses.length ? "" : '<button class="small" data-act="card">出馬表を取得</button>') +
+    '<button class="small" data-act="odds">オッズのみ更新</button></div>';
+  card.innerHTML = head;
+  card.querySelectorAll("button[data-act]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      const ep = b.dataset.act === "card" ? "/api/refresh-race-card" : "/api/refresh-odds";
+      const r = await api(ep, {venue: venue.name, race_no: race.race_no});
+      showMsg(r.message);
+      await refreshState();
+    });
+  });
+  if(!horses.length){
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "このレースの出馬表はまだ取得していません。";
+    card.appendChild(d);
+  }
+  sortHorses(horses).forEach((h) => {
+    const row = document.createElement("div");
+    row.className = "horse";
+    const oddsTxt = race.odds_announced && h.odds != null
+      ? esc(h.odds) + "倍（" + (h.popularity || "—") + "番人気）"
+      : '<span class="gold-text">未発表</span>';
+    const evTxt = h.ev != null
+      ? '<span class="' + (h.ev >= 1 ? "ev-high" : "") + '">EV ' + h.ev.toFixed(2) + "</span>"
+      : "EV —";
+    const idxTxt = h.index != null
+      ? "指数 " + h.index.toFixed(1) + " AI勝率 " + (h.ai_win_rate * 100).toFixed(1) + "%"
+      : "指数 —（過去走データなし）";
+    let line1 = '<div class="horse-line1"><span class="horse-num">' + h.number + '</span>' +
+      '<span class="horse-name">' + esc(h.name) + "</span>" + finishBadge(h.result_finish);
+    if(h.dangerous) line1 += '<span class="badge badge-danger">危険な人気馬</span>';
+    if(h.hole) line1 += '<span class="badge badge-hole">穴サイン</span>';
+    line1 += '<span class="dim small">' + esc(h.jockey || "") +
+      (h.weight ? " " + h.weight + "kg" : "") +
+      (h.sex_age ? " " + esc(h.sex_age) : "") + "</span>";
+    line1 += (h.edge_grade ? gradeBadge(h.edge_grade, "edge") : "") + "</div>";
+    let line2 = '<div class="horse-line2"><span>' + idxTxt + "</span><span>" + oddsTxt +
+      "</span><span>" + evTxt + "</span><span>コース " +
+      (h.course ? gradeBadge(h.course.grade, "course") + " ×" + h.course.score : '<span class="badge badge-na">データ不足</span>') +
+      "</span></div>";
+    let past = "";
+    if(h.past_runs && h.past_runs.length){
+      past = '<div class="past"><table><tr><th>日付</th><th>場</th><th>距離</th><th>着順</th><th>頭数</th><th>人気</th><th>着差</th></tr>';
+      h.past_runs.forEach((pr) => {
+        past += "<tr><td>" + esc(pr.date || "—") + "</td><td>" + esc(pr.venue || "—") +
+          "</td><td>" + (pr.distance ? pr.distance + esc(pr.surface || "") : "—") +
+          "</td><td>" + (pr.finish != null ? pr.finish + "着" : "—") +
+          "</td><td>" + (pr.field_size || "—") + "</td><td>" +
+          (pr.popularity != null ? pr.popularity + "番人気" : "—") + "</td><td>" +
+          (pr.margin_sec != null ? pr.margin_sec.toFixed(2) + "秒" : "—") + "</td></tr>";
+      });
+      past += "</table>";
+      if(h.course && h.course.evidence) past += '<div class="small">コース適性：' + esc(h.course.evidence) + "</div>";
+      past += '<div class="small">指数 = 0.55×prior(' + (h.prior ?? "—") + ') + 0.30×opp(' + (h.opp ?? "—") + ') + 0.15×bias(' + (h.bias_value ?? 50) + ')</div></div>';
+    }else{
+      past = '<div class="past">過去走データなし</div>';
+    }
+    row.innerHTML = line1 + line2 + past;
+    row.style.cursor = "pointer";
+    row.addEventListener("click", (ev) => {
+      if(ev.target.tagName === "BUTTON") return;
+      const p = row.querySelector(".past");
+      if(p) p.classList.toggle("on");
+    });
+    card.appendChild(row);
+  });
+  box.appendChild(card);
+}
+
+function renderValueTab(){
+  const box = $("venueDayBtns");
+  box.innerHTML = "";
+  const day = state.race_day;
+  const venues = day ? day.venues : state.venues;
+  venues.forEach((v) => {
+    const b = document.createElement("button");
+    b.className = "small";
+    b.textContent = v.name + " 1日分一気に取得";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      const r = await api("/api/refresh-venue-day", {venue: v.name});
+      showMsg(r.message);
+      startPolling();
+      await refreshState();
+    });
+    box.appendChild(b);
+  });
+  $("unannouncedNote").style.display = state.unannounced_odds_exists ? "block" : "none";
+  const list = $("valueList"), empty = $("valueEmpty");
+  const vals = state.value_horses || [];
+  if(!vals.length){ empty.style.display = "block"; list.innerHTML = ""; return; }
+  empty.style.display = "none";
+  list.innerHTML = vals.slice(0, 80).map((v) =>
+    '<div class="value-row"><span><b>' + esc(v.venue) + v.race_no + "R</b> " +
+    (v.start_time ? esc(v.start_time) + " " : "") + "</span>" +
+    "<span><b>" + v.number + "番 " + esc(v.name) + "</b> " + finishBadge(v.result_finish) + "</span>" +
+    "<span>" + esc(v.jockey || "") + "</span>" +
+    "<span>" + (v.popularity || "—") + "番人気</span>" +
+    "<span>AI勝率 " + (v.ai_win_rate * 100).toFixed(1) + "%</span>" +
+    '<span class="' + (v.ev >= 1 ? "ev-high" : "") + '">EV ' + v.ev.toFixed(2) + "</span>" +
+    "<span>オッズ " + esc(v.odds) + "倍</span>" +
+    (v.hole ? '<span class="badge badge-hole">穴サイン</span>' : "") + "</div>"
+  ).join("");
+}
+
+function renderWeatherTab(){
+  const grid = $("wxGrid");
+  const wx = state.weather, baba = state.baba;
+  $("wxFetchedAt").textContent =
+    (wx ? "天気: " + fmtTime(wx.fetched_at) + " " : "天気: 未取得 ") +
+    (baba ? "馬場: " + fmtTime(baba.fetched_at) : "馬場: 未取得");
+  grid.innerHTML = "";
+  state.venues.forEach((v) => {
+    const w = wx && wx.venues ? wx.venues[v.name] : null;
+    const b = baba && baba.venues ? baba.venues[v.name] : null;
+    const card = document.createElement("div");
+    card.className = "wx-card";
+    let html = "<h3>" + esc(v.name) + "</h3>";
+    if(w){
+      html += "<div>" + esc(w.label) + " " + (w.temp != null ? w.temp + "℃" : "") + "</div>" +
+        '<div class="dim small">最高 ' + (w.temp_max != null ? w.temp_max + "℃" : "—") +
+        " / 最低 " + (w.temp_min != null ? w.temp_min + "℃" : "—") +
+        "<br>降水確率 " + (w.precip_prob != null ? w.precip_prob + "%" : "—") +
+        " 風速 " + (w.wind != null ? w.wind + "m/s" : "—") + "</div>";
+    }else{
+      html += '<div class="dim">天気：未取得</div>';
+    }
+    if(b){
+      html += '<div style="margin-top:4px">芝：' + esc(b.turf || "—") + " ダート：" + esc(b.dirt || "—") + "</div>";
+    }else{
+      html += '<div class="dim" style="margin-top:4px">馬場：未発表（開催当日に取得）</div>';
+    }
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+function renderDiag(){
+  const body = $("diagBody");
+  const sum = state.diag_summary || {};
+  let html = "<table><tr><th>取得元</th><th>最終試行</th><th>最終成功</th><th>状態</th></tr>";
+  Object.keys(sum).forEach((src) => {
+    const s = sum[src];
+    html += "<tr><td>" + esc(src) + "</td><td>" + fmtTime(s.last_try) + "</td><td>" +
+      fmtTime(s.last_ok) + "</td><td>" + (s.last_status != null ? "HTTP " + s.last_status : "—") + "</td></tr>";
+  });
+  html += "</table>";
+  const logs = state.diagnostics || [];
+  if(logs.length){
+    html += '<div style="margin-top:8px">試行ログ（直近' + logs.length + '件）</div><table>' +
+      "<tr><th>時刻</th><th>取得元</th><th>対象</th><th>状態</th><th>件数</th><th>結果</th></tr>";
+    logs.slice().reverse().forEach((d) => {
+      html += "<tr><td>" + esc(fmtTime(d.at)) + "</td><td>" + esc(d.source) + "</td><td>" + esc(d.label) +
+        "</td><td>" + (d.status != null ? "HTTP " + d.status : "—") + "</td><td>" +
+        (d.count != null ? d.count : "—") + "</td><td class='" + (d.ok ? "ok" : "ng") + "'>" +
+        (d.ok ? "成功" : "失敗") + (d.message ? " " + esc(d.message) : "") + "</td></tr>";
+    });
+    html += "</table>";
+  }
+  body.innerHTML = html;
+}
+
+$("btnRefreshAll").addEventListener("click", async () => {
+  const r = await api("/api/refresh-all"); showMsg(r.message); startPolling(); await refreshState();
+});
+$("btnPrevDay").addEventListener("click", async () => {
+  const r = await api("/api/switch-prev-day"); showMsg(r.message); await refreshState();
+});
+$("btnNextDay").addEventListener("click", async () => {
+  const r = await api("/api/switch-next-day"); showMsg(r.message); await refreshState();
+});
+$("btnWeather").addEventListener("click", async () => {
+  const r = await api("/api/refresh-weather"); showMsg(r.message); await refreshState();
+});
+$("btnBaba").addEventListener("click", async () => {
+  const r = await api("/api/refresh-baba"); showMsg(r.message); await refreshState();
+});
+$("btnResults").addEventListener("click", async () => {
+  $("testResult").textContent = "当日バイアス用確定結果を取得中…";
+  const r = await api("/api/refresh-results");
+  $("testResult").textContent = r.message || "";
+  await refreshState();
+});
+$("btnTestJbis").addEventListener("click", async () => {
+  $("testResult").textContent = "JBIS疎通テストを実行中…";
+  const r = await api("/api/test-jbis");
+  $("testResult").textContent = "JBIS疎通テスト: " + (r.message || "");
+  await refreshState();
+});
+
+refreshState();
+</script>
+</body>
+</html>
