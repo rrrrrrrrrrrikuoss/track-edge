@@ -34,7 +34,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.96);
 .date-nav button:hover{color:var(--accent)}
 .head-date{font-size:12px;font-weight:700;color:var(--text);padding:0 2px;white-space:nowrap}
 .head-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
-#btnRefreshAll{min-height:28px;padding:3px 10px;font-size:12px;white-space:nowrap}
+#btnRefreshAll,#btnFetchResults{min-height:28px;padding:3px 9px;font-size:12px;white-space:nowrap}
 .static-pill{display:none;font-size:11px;color:var(--dim);background:var(--surface);
   border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap}
 body.static-mode .static-pill{display:inline-block}
@@ -46,10 +46,28 @@ body.static-mode .static-pill{display:inline-block}
 
 /* 2. Top main tabs directly under header */
 .top-tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:0 10px}
-.top-tabs-inner{max-width:960px;margin:0 auto;display:flex;gap:4px}
+.top-tabs-inner{max-width:960px;margin:0 auto;display:flex;gap:2px}
 .top-tabs button{flex:1;border:none;border-bottom:2px solid transparent;background:none;
-  border-radius:0;padding:8px 4px;color:var(--dim);font-size:13px;font-weight:600;min-height:36px}
+  border-radius:0;padding:8px 2px;color:var(--dim);font-size:12.5px;font-weight:600;min-height:36px;white-space:nowrap}
 .top-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.tab-cnt{display:inline-block;margin-left:3px;padding:0 5px;border-radius:999px;font-size:10.5px;
+  font-weight:800;background:rgba(255,140,36,.22);color:var(--orange);vertical-align:middle}
+.top-tabs button.on .tab-cnt{background:var(--accent);color:var(--on-accent)}
+
+/* Best Races (Pick) cards */
+.pick-sec-title{font-size:13px;font-weight:700;color:var(--accent);margin:10px 0 4px;display:flex;align-items:center;gap:6px}
+.pick-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:9px 11px;margin:6px 0;cursor:pointer;transition:border-color .15s}
+.pick-card:hover{border-color:var(--accent)}
+.pick-card.rank-S{border-left:3px solid var(--orange)}
+.pick-card.rank-A{border-left:3px solid var(--accent)}
+.pick-card.rank-M{border-left:3px solid var(--blue)}
+.pick-l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.pick-l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:13px}
+.pick-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--dim)}
+.badge-rank-S{background:var(--orange);color:#171300}
+.badge-rank-A{background:var(--accent);color:#171300}
+.badge-rank-M{background:rgba(74,158,255,.22);color:#7cb8ff;border:1px solid #4a9eff}
 
 #backoff{display:none;max-width:960px;margin:6px auto 0;padding:6px 10px;border:1px solid var(--red);
   border-radius:8px;background:var(--surface);font-size:12px;color:#ffb4b6}
@@ -188,6 +206,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6px 0}
 body.static-mode #btnPrevDay,
 body.static-mode #btnNextDay,
 body.static-mode #btnRefreshAll,
+body.static-mode #btnFetchResults,
 body.static-mode #venueDayBtns,
 body.static-mode #raceCards button[data-act],
 body.static-mode #btnWeather,
@@ -196,8 +215,10 @@ body.static-mode #btnResults,
 body.static-mode #btnTestJbis{display:none!important}
 
 @media (max-width: 520px){
-  .logo{font-size:13.5px}
-  .head-date{font-size:11.5px}
+  .logo{font-size:13px}
+  .head-date{font-size:11px}
+  #btnRefreshAll,#btnFetchResults{font-size:11px;padding:2px 7px}
+  .top-tabs button{font-size:11.5px}
   .horse-line2,.past{padding-left:0}
   .conclusion-bar{font-size:12px;gap:4px 10px}
 }
@@ -216,6 +237,7 @@ body.static-mode #btnTestJbis{display:none!important}
     </div>
     <div class="head-right">
       <span class="static-pill">閲覧専用</span>
+      <button id="btnFetchResults" title="発走済みの未取得確定結果をまとめて取得">🏁 結果一括取得</button>
       <button id="btnRefreshAll" class="gold">🔄 全更新</button>
     </div>
   </div>
@@ -225,8 +247,9 @@ body.static-mode #btnTestJbis{display:none!important}
 
 <nav class="top-tabs">
   <div class="top-tabs-inner">
+    <button data-tab="tab-picks">🔥 勝負レース<span class="tab-cnt" id="pickTabCount">0</span></button>
     <button data-tab="tab-index" class="on">📊 指数・出馬表</button>
-    <button data-tab="tab-value">🔥 妙味馬まとめ</button>
+    <button data-tab="tab-value">💡 妙味馬まとめ</button>
     <button data-tab="tab-weather">🌤 天気・馬場</button>
   </div>
 </nav>
@@ -235,6 +258,12 @@ body.static-mode #btnTestJbis{display:none!important}
 <div id="toastWrap"></div>
 
 <main>
+  <section class="tab" id="tab-picks">
+    <div id="picksEmpty" class="empty">勝負レースの抽出データがありません。<br>
+      出馬表・オッズを取得すると高信頼レースから自動抽出します。</div>
+    <div id="picksBody"></div>
+  </section>
+
   <section class="tab on" id="tab-index">
     <div class="top-row">
       <div class="chips" id="venueChips"></div>
@@ -454,10 +483,128 @@ function render(){
   }
   renderHeader();
   renderVenueChips();
+  renderPicksTab();
   renderIndexTab();
   renderValueTab();
   renderWeatherTab();
   renderDiag();
+}
+
+function collectBestRaces(day){
+  const rankS = [], rankA = [], mains = [];
+  if(!day || !day.venues) return {rankS, rankA, mains};
+  const allItems = [];
+  day.venues.forEach((v, vi) => {
+    (v.races || []).forEach((r) => {
+      const horses = r.horses || [];
+      if(!horses.length) return;
+      const idxSorted = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
+      const top1 = idxSorted[0] || null;
+      const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
+      const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
+      const m = parseStartMin(r.start_time);
+      allItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m});
+    });
+  });
+  allItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+  allItems.forEach((it) => {
+    const rel = it.race.reliability;
+    if(rel === "none" || rel === "low"){
+      if(it.race.race_no === 11) mains.push(it);
+      return;
+    }
+    if(rel === "high" && it.top1 && it.top1.hole){
+      rankS.push(it);
+    }else if(rel === "high" && (it.holes.length > 0 || (it.top1 && it.top1.ev != null && it.top1.ev >= 1.0))){
+      rankA.push(it);
+    }else if(it.race.race_no === 11){
+      mains.push(it);
+    }
+  });
+  return {rankS, rankA, mains};
+}
+
+function renderPicksTab(){
+  const day = state.race_day;
+  const {rankS, rankA, mains} = collectBestRaces(day);
+  const totalPicks = rankS.length + rankA.length;
+  const cntEl = $("pickTabCount");
+  if(cntEl) cntEl.textContent = String(totalPicks);
+
+  const empty = $("picksEmpty"), body = $("picksBody");
+  if(!totalPicks && !mains.length){
+    empty.style.display = "block";
+    body.innerHTML = "";
+    return;
+  }
+  empty.style.display = "none";
+  body.innerHTML = "";
+
+  const renderSection = (title, items, rankCode, badgeHtml) => {
+    if(!items.length) return;
+    const h = document.createElement("div");
+    h.className = "pick-sec-title";
+    h.textContent = title + "（" + items.length + "R）";
+    body.appendChild(h);
+
+    items.forEach((it) => {
+      const r = it.race;
+      const top1 = it.top1;
+      const card = document.createElement("div");
+      card.className = "pick-card rank-" + rankCode;
+      let html = '<div class="pick-l1">' + badgeHtml +
+        '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
+        (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
+        '<span>' + esc(r.title || "") + (r.surface ? ' (' + esc(r.surface) + (r.distance || '') + 'm)' : '') + '</span>' +
+        reliabilityBadge(r.reliability, r.avg_past_runs) + '</div>';
+
+      if(top1){
+        const oddsStr = (r.odds_announced && top1.odds != null)
+          ? esc(top1.odds) + '倍(' + (top1.popularity || '—') + '人気)'
+          : '未発表';
+        const evStr = top1.ev != null
+          ? '<span class="' + (top1.ev >= 1 ? 'ev-high' : '') + '">EV ' + top1.ev.toFixed(2) + '</span>'
+          : 'EV —';
+        html += '<div class="pick-l2"><span class="gold-text">◎ 指数1位</span>' +
+          umabanBadge(top1.frame, top1.number) +
+          '<b>' + esc(top1.name) + '</b>' + finishBadge(top1.result_finish) +
+          '<span class="dim small">指数 ' + top1.index.toFixed(1) + ' / ' + oddsStr + ' / </span>' + evStr + '</div>';
+      }
+
+      if(it.holes.length || it.dangers.length){
+        html += '<div class="pick-l3">';
+        if(it.holes.length){
+          const hTxt = it.holes.slice(0, 3).map((h) =>
+            '<b>' + h.number + '.' + esc(h.name) + '</b>' + finishBadge(h.result_finish) +
+            '(' + (h.odds != null ? h.odds + '倍 ' : '') + 'EV' + (h.ev != null ? h.ev.toFixed(2) : '-') + ')'
+          ).join(' / ');
+          html += '<span>🔥 穴サイン: ' + hTxt + '</span>';
+        }
+        if(it.dangers.length){
+          const dTxt = it.dangers.slice(0, 2).map((h) =>
+            '<span class="red-text">' + h.number + '.' + esc(h.name) + '</span>' + finishBadge(h.result_finish) +
+            '(' + (h.popularity || '-') + '人気)'
+          ).join(' / ');
+          html += '<span>⚠ 危険人気: ' + dTxt + '</span>';
+        }
+        html += '</div>';
+      }
+
+      card.innerHTML = html;
+      card.addEventListener("click", () => {
+        selectedVenue = it.venue;
+        selectedRace = r.race_no;
+        switchTab("tab-index");
+        render();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      });
+      body.appendChild(card);
+    });
+  };
+
+  renderSection("🔥 穴本命（ランクS）", rankS, "S", '<span class="badge badge-rank-S">🔥 穴本命 S</span>');
+  renderSection("⚡ 妙味あり（ランクA）", rankA, "A", '<span class="badge badge-rank-A">⚡ 妙味あり A</span>');
+  renderSection("🏆 本日のメイン（11R）", mains, "M", '<span class="badge badge-rank-M">🏆 メイン</span>');
 }
 
 function renderHeader(){
@@ -590,6 +737,9 @@ function renderIndexTab(){
     });
   });
 
+  const {rankS, rankA} = collectBestRaces(day);
+  const pickCnt = rankS.length + rankA.length;
+
   const sb = $("summaryBar");
   sb.innerHTML = "";
   const mkChip = (html, key, onClick) => {
@@ -599,13 +749,14 @@ function renderIndexTab(){
     b.addEventListener("click", onClick);
     sb.appendChild(b);
   };
-  mkChip('適性S/A: <b>' + courseList.length + '頭</b>', "course", () => {
-    openDrawer = (openDrawer === "course") ? null : "course";
-    renderIndexTab();
-  });
+  mkChip('🔥 勝負レース: <b style="color:var(--orange)">' + pickCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
   mkChip('EV1.0+: <b class="gold-text">' + evPlus + '頭</b>', "ev", () => switchTab("tab-value"));
   mkChip('危険人気: <b class="red-text">' + dangerousList.length + '頭</b>', "danger", () => {
     openDrawer = (openDrawer === "danger") ? null : "danger";
+    renderIndexTab();
+  });
+  mkChip('適性S/A: <b>' + courseList.length + '頭</b>', "course", () => {
+    openDrawer = (openDrawer === "course") ? null : "course";
     renderIndexTab();
   });
 
@@ -863,6 +1014,21 @@ function renderDiag(){
   body.innerHTML = html;
 }
 
+$("btnFetchResults").addEventListener("click", async () => {
+  const btn = $("btnFetchResults");
+  btn.disabled = true;
+  btn.textContent = "結果取得中...";
+  try{
+    const r = await api("/api/fetch_all_results");
+    showToast(r.message || "結果取得が完了しました", !r.ok);
+    await refreshState();
+  }catch(e){
+    showToast("結果取得中に通信エラーが発生しました", true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "🏁 結果一括取得";
+  }
+});
 $("btnRefreshAll").addEventListener("click", async () => {
   const r = await api("/api/refresh-all"); showToast(r.message, !r.ok); startPolling(); await refreshState();
 });
