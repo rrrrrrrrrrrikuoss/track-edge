@@ -85,6 +85,12 @@ main{max-width:768px;margin:0 auto;padding:0 12px}
 .badge-fin1{background:#d4af37;color:#171300}
 .badge-fin2{background:#a8b2c1;color:#14161a}
 .badge-fin3{background:#b87333;color:#fff}
+.badge-rel-low{background:rgba(212,175,55,.18);color:#f3cf55;border:1px solid #d4af37;margin-left:6px;vertical-align:middle}
+.badge-rel-high{background:rgba(63,185,127,.2);color:#5cd89c;border:1px solid #3fb97f;margin-left:6px;vertical-align:middle}
+.badge-rel-none{background:var(--surface2);color:var(--dim);border:1px solid var(--border);margin-left:6px;vertical-align:middle}
+.rc-tag{margin-left:3px;font-size:10px;font-weight:700}
+.rc-tag-low{color:#f3cf55} .rc-tag-high{color:#5cd89c} .rc-tag-none{color:var(--dim)}
+.race-chip.on .rc-tag{color:var(--on-accent)}
 .badge-na{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
 .ev-high{color:var(--accent);font-weight:700}
 .past{font-size:12px;color:var(--dim);margin-top:4px;display:none}
@@ -419,6 +425,21 @@ function finishBadge(fin){
     : "";
 }
 
+function reliabilityBadge(rel, avg){
+  const aTxt = avg != null ? "平均過去走 " + Number(avg).toFixed(1) + "走" : "";
+  if(rel === "low") return '<span class="badge badge-rel-low" title="' + esc(aTxt) + '">⚠ データ不足</span>';
+  if(rel === "high") return '<span class="badge badge-rel-high" title="' + esc(aTxt) + '">★ 高信頼</span>';
+  if(rel === "none") return '<span class="badge badge-rel-none" title="新馬戦・障害戦（指数対象外）">対象外</span>';
+  return "";
+}
+
+function reliabilityChipMark(rel){
+  if(rel === "low") return '<span class="rc-tag rc-tag-low">⚠</span>';
+  if(rel === "high") return '<span class="rc-tag rc-tag-high">★</span>';
+  if(rel === "none") return '<span class="rc-tag rc-tag-none">×</span>';
+  return "";
+}
+
 function sortHorses(horses){
   const arr = horses.slice();
   if(sortMode === "index"){
@@ -467,7 +488,8 @@ function renderIndexTab(){
     const b = document.createElement("button");
     const fetched = r.horses && r.horses.length > 0;
     b.className = "race-chip" + (r.race_no === selectedRace ? " on" : "") + (fetched ? "" : " faded");
-    b.textContent = r.race_no + "R" + (r.start_time ? " " + r.start_time : "");
+    b.innerHTML = esc(r.race_no + "R" + (r.start_time ? " " + r.start_time : "")) + reliabilityChipMark(r.reliability);
+    if(r.avg_past_runs != null) b.title = "平均過去走 " + Number(r.avg_past_runs).toFixed(1) + "走";
     b.addEventListener("click", () => { selectedRace = r.race_no; render(); });
     rc.appendChild(b);
   });
@@ -490,10 +512,11 @@ function renderIndexTab(){
   const card = document.createElement("div");
   card.className = "card";
   const horses = race.horses || [];
-  let head = "<h2>" + esc(venue.name) + race.race_no + "R" + (race.start_time ? " " + esc(race.start_time) + "発走" : "") + "</h2>";
+  let head = "<h2>" + esc(venue.name) + race.race_no + "R" + (race.start_time ? " " + esc(race.start_time) + "発走" : "") + reliabilityBadge(race.reliability, race.avg_past_runs) + "</h2>";
   head += '<div class="dim small">' +
     (race.title ? esc(race.title) + " " : "") +
     (race.surface ? esc(race.surface) + (race.distance || "") + "m " : "") +
+    (race.avg_past_runs != null ? "平均過去走" + Number(race.avg_past_runs).toFixed(1) + "走 " : "") +
     (race.bias_reflected ? "当日バイアス反映済み" : "当日バイアス未反映") + "<br>" +
     "出馬表: " + (race.card_fetched_at ? fmtTime(race.card_fetched_at) : "未取得") +
     " オッズ: " + (race.odds_fetched_at ? fmtTime(race.odds_fetched_at) : "未取得") + "</div>";
