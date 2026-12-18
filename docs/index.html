@@ -70,10 +70,17 @@ body.static-mode .static-pill{display:inline-block}
 .bet-guide{margin:5px 0 6px;padding:7px 10px;border-radius:8px;background:rgba(63,185,127,.07);
   border:1px solid rgba(63,185,127,.35);font-size:12px}
 .bet-guide-head{font-weight:700;color:var(--green);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.bet-guide-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:2px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.bet-guide-left{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.guide-toggle{display:inline-flex;gap:3px}
+.guide-toggle button{min-height:22px;padding:1px 7px;font-size:11px;border-radius:999px;
+  background:var(--surface);color:var(--dim);border:1px solid var(--border)}
+.guide-toggle button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.bet-guide-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07)}
 .bet-guide-row:first-of-type{border-top:none}
-.bet-guide-note{font-size:10.5px;color:var(--dim);margin-top:4px}
+.bet-guide-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bet-guide-note{font-size:10.5px;color:var(--dim)}
 .badge-hit{background:var(--green);color:#0b1a12}
+.badge-ev-plus{background:rgba(63,185,127,.22);color:#5cd89c;border:1px solid #3fb97f}
 .badge-rank-S{background:var(--orange);color:#171300}
 .badge-rank-A{background:var(--accent);color:#171300}
 .badge-rank-PS{background:rgba(74,158,255,.24);color:#8ec5ff;border:1px solid #4a9eff}
@@ -368,6 +375,7 @@ let isStaticMode = false;
 let openDrawer = null; // null | "course" | "danger"
 let lastBannerText = null;
 let lastStoppedReason = null;
+let guideTypeOverride = {}; // { race_id: "ワイド" | "馬連" }
 
 const $ = (id) => document.getElementById(id);
 
@@ -761,15 +769,17 @@ function umabanBadge(frame, num){
   return '<span class="umaban waku-' + w + '">' + esc(num) + '</span>';
 }
 
-function computeBetGuide(race){
+function computeBetGuide(race, forceType){
   if(!race || race.reliability === "none") return null;
   const horses = race.horses || [];
   if(horses.length < 2) return null;
   const indexed = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
   if(indexed.length < 2) return null;
   const axis = indexed[0];
-  const isWide = (axis.popularity != null && axis.popularity >= 5) || (axis.odds != null && Number(axis.odds) >= 10.0);
-  const betType = isWide ? "ワイド" : "馬連";
+  const recWide = (axis.popularity != null && axis.popularity >= 5) || (axis.odds != null && Number(axis.odds) >= 10.0);
+  const recType = recWide ? "ワイド" : "馬連";
+  const betType = (forceType === "ワイド" || forceType === "馬連") ? forceType : recType;
+  const isWide = betType === "ワイド";
   const maxOpp = horses.length <= 8 ? 2 : 3;
 
   const top5Nums = new Set(indexed.slice(0, 5).map((h) => h.number));
@@ -818,7 +828,7 @@ function computeBetGuide(race){
     return {opp, prob, borderOdds: 1.0 / prob, hit};
   });
 
-  return {betType, isWide, axis, pairs};
+  return {betType, recType, isWide, axis, pairs};
 }
 
 function sortHorses(horses){
@@ -980,26 +990,84 @@ function renderIndexTab(){
       '<span class="conc-item conc-danger"><span class="conc-lbl">👀 人気先行:</span><b>' + dangerTxt + '</b></span>' +
       '</div>';
 
-    const bg = computeBetGuide(race);
+    const selType = guideTypeOverride[race.race_id] || null;
+    const bg = computeBetGuide(race, selType);
     if(bg){
-      head += '<div class="bet-guide"><div class="bet-guide-head"><span>🎯 買い目ガイド（' + bg.betType + '）</span>' +
-        '<span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></div>';
+      const po = race.pair_odds || null;
+      const poMap = po ? (bg.isWide ? po.wide : po.quinella) : null;
+      head += '<div class="bet-guide"><div class="bet-guide-head">' +
+        '<span class="bet-guide-left"><span>🎯 買い目ガイド</span>' +
+        '<span class="guide-toggle">' +
+        '<button type="button" data-gtype="ワイド" class="' + (bg.betType === "ワイド" ? "on" : "") + '">ワイド</button>' +
+        '<button type="button" data-gtype="馬連" class="' + (bg.betType === "馬連" ? "on" : "") + '">馬連</button>' +
+        '</span><span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></span>' +
+        '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>';
       bg.pairs.forEach((p) => {
+        const a = Math.min(bg.axis.number, p.opp.number);
+        const b = Math.max(bg.axis.number, p.opp.number);
+        const pkey = a + "-" + b;
+        const rawOdds = poMap ? poMap[pkey] : null;
+        let oddsHtml = '';
+        if(rawOdds != null){
+          if(bg.isWide && Array.isArray(rawOdds) && rawOdds.length >= 2){
+            const lo = Number(rawOdds[0]), hi = Number(rawOdds[1]);
+            const realEv = p.prob * lo;
+            const evBadge = realEv >= 1.0
+              ? '<span class="badge badge-ev-plus">EV ' + realEv.toFixed(2) + ' 🔥</span>'
+              : '<span class="dim">EV ' + realEv.toFixed(2) + '</span>';
+            oddsHtml = '<span>実オッズ: <b>' + lo.toFixed(1) + '〜' + hi.toFixed(1) + '倍</b></span>' + evBadge +
+              '<span class="dim small">(理論' + (p.prob * 100).toFixed(1) + '%)</span>';
+          }else if(!bg.isWide && typeof rawOdds === "number"){
+            const realEv = p.prob * rawOdds;
+            const evBadge = realEv >= 1.0
+              ? '<span class="badge badge-ev-plus">EV ' + realEv.toFixed(2) + ' 🔥</span>'
+              : '<span class="dim">EV ' + realEv.toFixed(2) + '</span>';
+            oddsHtml = '<span>実オッズ: <b>' + rawOdds.toFixed(1) + '倍</b></span>' + evBadge +
+              '<span class="dim small">(理論' + (p.prob * 100).toFixed(1) + '%)</span>';
+          }
+        }
+        if(!oddsHtml){
+          oddsHtml = '<span class="dim">理論的中率: <b>' + (p.prob * 100).toFixed(1) + '%</b></span>' +
+            '<span>買い目安: <b class="gold-text">' + p.borderOdds.toFixed(1) + '倍〜</b></span>';
+        }
         head += '<div class="bet-guide-row">' +
           '<span><b>◎' + bg.axis.number + ' - ' + p.opp.number + '</b>（' + esc(p.opp.name) + '）' +
           (p.hit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</span>' +
-          '<span class="dim">理論的中率: <b>' + (p.prob * 100).toFixed(1) + '%</b></span>' +
-          '<span>買い目安: <b class="gold-text">' + p.borderOdds.toFixed(1) + '倍〜</b></span>' +
-          '</div>';
+          oddsHtml + '</div>';
       });
-      head += '<div class="bet-guide-note">※単勝AI勝率からの理論値（実オッズが買い目安以上なら期待値プラス）</div></div>';
+      head += '<div class="bet-guide-foot">' +
+        '<span class="bet-guide-note">※単勝AI勝率からの理論値（実オッズが買い目安以上なら期待値プラス）</span>' +
+        (po && po.fetched_at ? '<span class="bet-guide-note">連系オッズ: ' + esc(fmtTime(po.fetched_at)) + '</span>' : '') +
+        '</div></div>';
     }
   }
 
   card.innerHTML = head;
+  card.querySelectorAll("button[data-gtype]").forEach((b) => {
+    b.addEventListener("click", () => {
+      guideTypeOverride[race.race_id] = b.dataset.gtype;
+      renderIndexTab();
+    });
+  });
   card.querySelectorAll("button[data-act]").forEach((b) => {
     b.addEventListener("click", async () => {
       b.disabled = true;
+      if(b.dataset.act === "pair_odds"){
+        b.textContent = "取得中...";
+        try{
+          const r = await api("/api/race/" + encodeURIComponent(race.race_id) + "/pair_odds", {
+            race_id: race.race_id,
+            label: venue.name + race.race_no + "R",
+          });
+          showToast(r.message, !r.ok);
+          await refreshState();
+        }catch(e){
+          showToast("連系オッズ取得中に通信エラーが発生しました", true);
+          b.disabled = false;
+          b.textContent = "📡 ワイド・馬連オッズ取得";
+        }
+        return;
+      }
       const ep = b.dataset.act === "card" ? "/api/refresh-race-card" : "/api/refresh-odds";
       const r = await api(ep, {venue: venue.name, race_no: race.race_no});
       showToast(r.message, !r.ok);
