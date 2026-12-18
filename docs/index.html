@@ -61,12 +61,15 @@ body.static-mode .static-pill{display:inline-block}
 .pick-card:hover{border-color:var(--accent)}
 .pick-card.rank-S{border-left:3px solid var(--orange)}
 .pick-card.rank-A{border-left:3px solid var(--accent)}
+.pick-card.rank-P{border-left:3px solid var(--blue)}
 .pick-card.rank-M{border-left:3px solid var(--blue)}
 .pick-l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
 .pick-l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:13px}
 .pick-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--dim)}
 .badge-rank-S{background:var(--orange);color:#171300}
 .badge-rank-A{background:var(--accent);color:#171300}
+.badge-rank-PS{background:rgba(74,158,255,.24);color:#8ec5ff;border:1px solid #4a9eff}
+.badge-rank-PA{background:rgba(154,154,165,.2);color:#d0d0da;border:1px solid #6a6b78}
 .badge-rank-M{background:rgba(74,158,255,.22);color:#7cb8ff;border:1px solid #4a9eff}
 
 #backoff{display:none;max-width:960px;margin:6px auto 0;padding:6px 10px;border:1px solid var(--red);
@@ -517,8 +520,8 @@ function render(){
 }
 
 function collectBestRaces(day){
-  const rankS = [], rankA = [], mains = [];
-  if(!day || !day.venues) return {rankS, rankA, mains};
+  const rankS = [], rankA = [], provPicks = [], mains = [];
+  if(!day || !day.venues) return {rankS, rankA, provPicks, mains};
   const allItems = [];
   day.venues.forEach((v, vi) => {
     (v.races || []).forEach((r) => {
@@ -529,7 +532,7 @@ function collectBestRaces(day){
       const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
       const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
       const m = parseStartMin(r.start_time);
-      allItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m});
+      allItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m, provRank: null});
     });
   });
   allItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
@@ -543,22 +546,35 @@ function collectBestRaces(day){
       rankS.push(it);
     }else if(rel === "high" && (it.holes.length > 0 || (it.top1 && it.top1.ev != null && it.top1.ev >= 1.0))){
       rankA.push(it);
+    }else if(!it.race.bias_reflected && (it.race.avg_past_runs || 0) >= 3.5){
+      if(it.top1 && it.top1.hole){
+        it.provRank = "PS";
+        provPicks.push(it);
+      }else if(it.holes.length > 0 || (it.top1 && it.top1.ev != null && it.top1.ev >= 1.0)){
+        it.provRank = "PA";
+        provPicks.push(it);
+      }else if(it.race.race_no === 11){
+        mains.push(it);
+      }
     }else if(it.race.race_no === 11){
       mains.push(it);
     }
   });
-  return {rankS, rankA, mains};
+  return {rankS, rankA, provPicks, mains};
 }
 
 function renderPicksTab(){
   const day = state.race_day;
-  const {rankS, rankA, mains} = collectBestRaces(day);
+  const {rankS, rankA, provPicks, mains} = collectBestRaces(day);
   const totalPicks = rankS.length + rankA.length;
+  const totalProv = provPicks.length;
   const cntEl = $("pickTabCount");
-  if(cntEl) cntEl.textContent = String(totalPicks);
+  if(cntEl){
+    cntEl.textContent = totalPicks > 0 ? String(totalPicks) : (totalProv > 0 ? "暫定" + totalProv : "0");
+  }
 
   const empty = $("picksEmpty"), body = $("picksBody");
-  if(!totalPicks && !mains.length){
+  if(!totalPicks && !totalProv && !mains.length){
     empty.style.display = "block";
     body.innerHTML = "";
     return;
@@ -566,7 +582,7 @@ function renderPicksTab(){
   empty.style.display = "none";
   body.innerHTML = "";
 
-  const renderSection = (title, items, rankCode, badgeHtml) => {
+  const renderSection = (title, items, rankCode, badgeFn) => {
     if(!items.length) return;
     const h = document.createElement("div");
     h.className = "pick-sec-title";
@@ -578,6 +594,7 @@ function renderPicksTab(){
       const top1 = it.top1;
       const card = document.createElement("div");
       card.className = "pick-card rank-" + rankCode;
+      const badgeHtml = typeof badgeFn === "function" ? badgeFn(it) : badgeFn;
       let html = '<div class="pick-l1">' + badgeHtml +
         '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
         (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
@@ -630,6 +647,11 @@ function renderPicksTab(){
 
   renderSection("🔥 穴本命（ランクS）", rankS, "S", '<span class="badge badge-rank-S">🔥 穴本命 S</span>');
   renderSection("⚡ 妙味あり（ランクA）", rankA, "A", '<span class="badge badge-rank-A">⚡ 妙味あり A</span>');
+  renderSection("⏳ 暫定候補（バイアス未反映・発走前）", provPicks, "P", (it) =>
+    it.provRank === "PS"
+      ? '<span class="badge badge-rank-PS">⏳ 暫定S</span>'
+      : '<span class="badge badge-rank-PA">⏳ 暫定A</span>'
+  );
   renderSection("🏆 本日のメイン（11R）", mains, "M", '<span class="badge badge-rank-M">🏆 メイン</span>');
 }
 
@@ -763,8 +785,9 @@ function renderIndexTab(){
     });
   });
 
-  const {rankS, rankA} = collectBestRaces(day);
+  const {rankS, rankA, provPicks} = collectBestRaces(day);
   const pickCnt = rankS.length + rankA.length;
+  const provCnt = provPicks.length;
 
   const sb = $("summaryBar");
   sb.innerHTML = "";
@@ -775,7 +798,13 @@ function renderIndexTab(){
     b.addEventListener("click", onClick);
     sb.appendChild(b);
   };
-  mkChip('🔥 勝負レース: <b style="color:var(--orange)">' + pickCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
+  if(pickCnt > 0){
+    mkChip('🔥 勝負レース: <b style="color:var(--orange)">' + pickCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
+  }else if(provCnt > 0){
+    mkChip('⏳ 暫定勝負: <b style="color:var(--blue)">' + provCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
+  }else{
+    mkChip('🔥 勝負レース: <b>0R</b>', "picks", () => switchTab("tab-picks"));
+  }
   mkChip('EV1.0+: <b class="gold-text">' + evPlus + '頭</b>', "ev", () => switchTab("tab-value"));
   mkChip('👀 人気先行: <b class="purple-text">' + dangerousList.length + '頭</b>', "danger", () => {
     openDrawer = (openDrawer === "danger") ? null : "danger";
