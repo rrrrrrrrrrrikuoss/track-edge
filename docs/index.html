@@ -66,6 +66,14 @@ body.static-mode .static-pill{display:inline-block}
 .pick-l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
 .pick-l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:13px}
 .pick-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--dim)}
+.pick-l4{margin-top:4px;font-size:12px;color:var(--green);font-weight:600}
+.bet-guide{margin:5px 0 6px;padding:7px 10px;border-radius:8px;background:rgba(63,185,127,.07);
+  border:1px solid rgba(63,185,127,.35);font-size:12px}
+.bet-guide-head{font-weight:700;color:var(--green);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bet-guide-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:2px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.bet-guide-row:first-of-type{border-top:none}
+.bet-guide-note{font-size:10.5px;color:var(--dim);margin-top:4px}
+.badge-hit{background:var(--green);color:#0b1a12}
 .badge-rank-S{background:var(--orange);color:#171300}
 .badge-rank-A{background:var(--accent);color:#171300}
 .badge-rank-PS{background:rgba(74,158,255,.24);color:#8ec5ff;border:1px solid #4a9eff}
@@ -633,6 +641,14 @@ function renderPicksTab(){
         html += '</div>';
       }
 
+      const bg = computeBetGuide(r);
+      if(bg){
+        const oppNums = bg.pairs.map((p) => p.opp.number).join(", ");
+        const anyHit = bg.pairs.some((p) => p.hit);
+        html += '<div class="pick-l4">🎯 ' + bg.betType + '目安: ◎' + bg.axis.number + ' - ' + oppNums +
+          (anyHit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</div>';
+      }
+
       card.innerHTML = html;
       card.addEventListener("click", () => {
         selectedVenue = it.venue;
@@ -743,6 +759,66 @@ function reliabilityChipMark(rel){
 function umabanBadge(frame, num){
   const w = (frame >= 1 && frame <= 8) ? frame : 0;
   return '<span class="umaban waku-' + w + '">' + esc(num) + '</span>';
+}
+
+function computeBetGuide(race){
+  if(!race || race.reliability === "none") return null;
+  const horses = race.horses || [];
+  if(horses.length < 2) return null;
+  const indexed = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
+  if(indexed.length < 2) return null;
+  const axis = indexed[0];
+  const isWide = (axis.popularity != null && axis.popularity >= 5) || (axis.odds != null && Number(axis.odds) >= 10.0);
+  const betType = isWide ? "ワイド" : "馬連";
+  const maxOpp = horses.length <= 8 ? 2 : 3;
+
+  const top5Nums = new Set(indexed.slice(0, 5).map((h) => h.number));
+  const others = horses.filter((h) => h.number !== axis.number);
+  const picked = [];
+  const used = new Set();
+  const addFrom = (arr) => {
+    for(const h of arr){
+      if(picked.length >= maxOpp) break;
+      if(!used.has(h.number)){ used.add(h.number); picked.push(h); }
+    }
+  };
+  addFrom(others.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0)));
+  addFrom(others.filter((h) => top5Nums.has(h.number) && h.ev != null && h.ev >= 0.85 && !h.dangerous).sort((a, b) => (b.ev || 0) - (a.ev || 0)));
+  addFrom(others.filter((h) => top5Nums.has(h.number) && !h.dangerous).sort((a, b) => (b.index || 0) - (a.index || 0)));
+  addFrom(others.slice().sort((a, b) => (b.ai_win_rate || 0) - (a.ai_win_rate || 0)));
+  if(!picked.length) return null;
+
+  const rawPs = horses.map((h) => Math.max(Number(h.ai_win_rate || 0), 1e-6));
+  const sumP = rawPs.reduce((acc, v) => acc + v, 0) || 1.0;
+  const pMap = new Map();
+  horses.forEach((h, i) => pMap.set(h.number, rawPs[i] / sumP));
+
+  const pa = pMap.get(axis.number) || 1e-6;
+  const pairs = picked.map((opp) => {
+    const pb = pMap.get(opp.number) || 1e-6;
+    const pq = (1 - pa > 1e-9 ? pa * (pb / (1 - pa)) : 0) + (1 - pb > 1e-9 ? pb * (pa / (1 - pb)) : 0);
+    let prob = pq;
+    if(isWide){
+      let thirdSum = 0;
+      for(const k of horses){
+        if(k.number === axis.number || k.number === opp.number) continue;
+        const pk = pMap.get(k.number) || 1e-6;
+        if(1 - pa > 1e-9 && 1 - pa - pk > 1e-9) thirdSum += pa * (pk / (1 - pa)) * (pb / (1 - pa - pk));
+        if(1 - pb > 1e-9 && 1 - pb - pk > 1e-9) thirdSum += pb * (pk / (1 - pb)) * (pa / (1 - pb - pk));
+        if(1 - pk > 1e-9 && 1 - pk - pa > 1e-9) thirdSum += pk * (pa / (1 - pk)) * (pb / (1 - pk - pa));
+        if(1 - pk > 1e-9 && 1 - pk - pb > 1e-9) thirdSum += pk * (pb / (1 - pk)) * (pa / (1 - pk - pb));
+      }
+      prob = pq + thirdSum;
+    }
+    prob = Math.max(1e-6, Math.min(1.0, prob));
+    const fa = axis.result_finish, fb = opp.result_finish;
+    const hit = isWide
+      ? (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3)
+      : (fa >= 1 && fa <= 2 && fb >= 1 && fb <= 2);
+    return {opp, prob, borderOdds: 1.0 / prob, hit};
+  });
+
+  return {betType, isWide, axis, pairs};
 }
 
 function sortHorses(horses){
@@ -903,6 +979,21 @@ function renderIndexTab(){
       '<span class="conc-item conc-hole"><span class="conc-lbl">🔥 穴:</span><b>' + holeTxt + '</b></span>' +
       '<span class="conc-item conc-danger"><span class="conc-lbl">👀 人気先行:</span><b>' + dangerTxt + '</b></span>' +
       '</div>';
+
+    const bg = computeBetGuide(race);
+    if(bg){
+      head += '<div class="bet-guide"><div class="bet-guide-head"><span>🎯 買い目ガイド（' + bg.betType + '）</span>' +
+        '<span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></div>';
+      bg.pairs.forEach((p) => {
+        head += '<div class="bet-guide-row">' +
+          '<span><b>◎' + bg.axis.number + ' - ' + p.opp.number + '</b>（' + esc(p.opp.name) + '）' +
+          (p.hit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</span>' +
+          '<span class="dim">理論的中率: <b>' + (p.prob * 100).toFixed(1) + '%</b></span>' +
+          '<span>買い目安: <b class="gold-text">' + p.borderOdds.toFixed(1) + '倍〜</b></span>' +
+          '</div>';
+      });
+      head += '<div class="bet-guide-note">※単勝AI勝率からの理論値（実オッズが買い目安以上なら期待値プラス）</div></div>';
+    }
   }
 
   card.innerHTML = head;
