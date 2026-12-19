@@ -81,6 +81,14 @@ body.static-mode .static-pill{display:inline-block}
 .bet-guide-note{font-size:10.5px;color:var(--dim)}
 .badge-hit{background:var(--green);color:#0b1a12}
 .badge-ev-plus{background:rgba(63,185,127,.22);color:#5cd89c;border:1px solid #3fb97f}
+.badge-wb-buy{background:var(--green);color:#091a10;font-weight:800}
+.badge-wb-cand{background:rgba(74,158,255,.16);color:#7cb8ff;border:1px solid #4a9eff}
+.badge-wb-pass{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.wb-sub{font-size:11.5px;color:#5cd89c;font-weight:600;margin:2px 0 4px}
+.pick-filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.pick-filter-btn{border:1px solid var(--border);border-radius:999px;padding:3px 10px;min-height:26px;
+  background:var(--surface);color:var(--dim);font-size:12px}
+.pick-filter-btn.on{background:rgba(63,185,127,.2);color:#5cd89c;border-color:var(--green);font-weight:700}
 .badge-rank-S{background:var(--orange);color:#171300}
 .badge-rank-A{background:var(--accent);color:#171300}
 .badge-rank-PS{background:rgba(74,158,255,.24);color:#8ec5ff;border:1px solid #4a9eff}
@@ -376,6 +384,7 @@ let openDrawer = null; // null | "course" | "danger"
 let lastBannerText = null;
 let lastStoppedReason = null;
 let guideTypeOverride = {}; // { race_id: "ワイド" | "馬連" }
+let wideFilterOnly = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -598,6 +607,34 @@ function renderPicksTab(){
   empty.style.display = "none";
   body.innerHTML = "";
 
+  // Filter toggle bar for wide buy/candidate races
+  const wideItems = [];
+  if(day && day.venues){
+    day.venues.forEach((v, vi) => {
+      (v.races || []).forEach((r) => {
+        const j = computeWideBuyJudge(r);
+        if(j && (j.status === "buy" || j.status === "candidate")){
+          const horses = r.horses || [];
+          const idxSorted = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
+          const top1 = idxSorted[0] || null;
+          const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
+          const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
+          const m = parseStartMin(r.start_time);
+          wideItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m, judge: j});
+        }
+      });
+    });
+    wideItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+  }
+  const fbar = document.createElement("div");
+  fbar.className = "pick-filter-bar";
+  const fbtn = document.createElement("button");
+  fbtn.className = "pick-filter-btn" + (wideFilterOnly ? " on" : "");
+  fbtn.textContent = "🎯 ワイド買い/候補のみ（" + wideItems.length + "R）";
+  fbtn.addEventListener("click", () => { wideFilterOnly = !wideFilterOnly; renderPicksTab(); });
+  fbar.appendChild(fbtn);
+  body.appendChild(fbar);
+
   const renderSection = (title, items, rankCode, badgeFn) => {
     if(!items.length) return;
     const h = document.createElement("div");
@@ -615,7 +652,7 @@ function renderPicksTab(){
         '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
         (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
         '<span>' + esc(r.title || "") + (r.surface ? ' (' + esc(r.surface) + (r.distance || '') + 'm)' : '') + '</span>' +
-        reliabilityBadge(r.reliability, r.avg_past_runs) + '</div>';
+        reliabilityBadge(r.reliability, r.avg_past_runs) + wideBuyBadge(r) + '</div>';
 
       if(top1){
         const oddsStr = (r.odds_announced && top1.odds != null)
@@ -668,6 +705,18 @@ function renderPicksTab(){
       body.appendChild(card);
     });
   };
+
+  if(wideFilterOnly){
+    if(!wideItems.length){
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = "ワイド買い・ワイド候補に該当するレースはありません。";
+      body.appendChild(d);
+    }else{
+      renderSection("🎯 ワイド買い / 候補レース", wideItems, "A", () => "");
+    }
+    return;
+  }
 
   renderSection("🔥 穴本命（ランクS）", rankS, "S", '<span class="badge badge-rank-S">🔥 穴本命 S</span>');
   renderSection("⚡ 妙味あり（ランクA）", rankA, "A", '<span class="badge badge-rank-A">⚡ 妙味あり A</span>');
@@ -831,6 +880,44 @@ function computeBetGuide(race, forceType){
   return {betType, recType, isWide, axis, pairs};
 }
 
+function computeWideBuyJudge(race){
+  if(!race || race.reliability !== "high") return null;
+  const bg = computeBetGuide(race, "ワイド");
+  if(!bg || !bg.axis) return null;
+  const axis = bg.axis;
+  const pop = axis.popularity;
+  const ev = axis.ev != null ? Number(axis.ev) : 0;
+  if(!(pop != null && pop >= 1 && pop <= 3 && ev >= 0.90)) return null;
+
+  const po = race.pair_odds;
+  const wMap = po && po.wide ? po.wide : null;
+  if(!wMap || !Object.keys(wMap).length){
+    return {status: "candidate", buyCount: 0, label: "🔍 ワイド候補"};
+  }
+  let buyCount = 0;
+  bg.pairs.forEach((p) => {
+    const a = Math.min(axis.number, p.opp.number);
+    const b = Math.max(axis.number, p.opp.number);
+    const raw = wMap[a + "-" + b];
+    if(Array.isArray(raw) && raw.length >= 1){
+      const lo = Number(raw[0]);
+      if(lo > 0 && p.prob * lo >= 1.0) buyCount++;
+    }
+  });
+  if(buyCount >= 1){
+    return {status: "buy", buyCount, label: "🎯 ワイド買い (" + buyCount + "点)"};
+  }
+  return {status: "pass", buyCount: 0, label: "ワイド見送り"};
+}
+
+function wideBuyBadge(race){
+  const j = computeWideBuyJudge(race);
+  if(!j) return "";
+  if(j.status === "buy") return '<span class="badge badge-wb-buy">' + esc(j.label) + '</span>';
+  if(j.status === "candidate") return '<span class="badge badge-wb-cand" title="高信頼×◎1〜3人気×EV0.90+（ワイドオッズ未取得）">' + esc(j.label) + '</span>';
+  return '<span class="badge badge-wb-pass" title="ワイド実質EV 1.00以上の相手なし">' + esc(j.label) + '</span>';
+}
+
 function sortHorses(horses){
   const arr = horses.slice();
   if(sortMode === "index"){
@@ -932,9 +1019,13 @@ function renderIndexTab(){
     const b = document.createElement("button");
     const fetched = r.horses && r.horses.length > 0;
     const hasHole = (r.horses || []).some((h) => h.hole);
+    const wb = computeWideBuyJudge(r);
+    const wbMark = wb && wb.status === "buy"
+      ? '<span class="rc-tag" style="color:var(--green)" title="' + esc(wb.label) + '">🎯</span>'
+      : (wb && wb.status === "candidate" ? '<span class="rc-tag" style="color:var(--blue)" title="ワイド候補">🔍</span>' : "");
     b.className = "race-chip" + (r.race_no === selectedRace ? " on" : "") + (fetched ? "" : " faded");
     b.innerHTML = esc(r.race_no + "R") + reliabilityChipMark(r.reliability) +
-      (hasHole ? '<span class="rc-hole" title="穴サイン馬あり">●</span>' : "");
+      (hasHole ? '<span class="rc-hole" title="穴サイン馬あり">●</span>' : "") + wbMark;
     b.title = (r.start_time ? r.start_time + "発走 " : "") +
       (r.avg_past_runs != null ? "平均過去走 " + Number(r.avg_past_runs).toFixed(1) + "走" : "") +
       (hasHole ? " / 穴サインあり" : "");
@@ -963,7 +1054,7 @@ function renderIndexTab(){
 
   let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
     (race.start_time ? " " + esc(race.start_time) : "") +
-    reliabilityBadge(race.reliability, race.avg_past_runs) + '</h2>' +
+    reliabilityBadge(race.reliability, race.avg_past_runs) + wideBuyBadge(race) + '</h2>' +
     '<div class="race-acts">' +
     (horses.length ? "" : '<button class="small" data-act="card">出馬表取得</button>') +
     '<button class="small" data-act="odds">オッズ更新</button></div></div>';
@@ -992,6 +1083,7 @@ function renderIndexTab(){
 
     const selType = guideTypeOverride[race.race_id] || null;
     const bg = computeBetGuide(race, selType);
+    const wbJudge = computeWideBuyJudge(race);
     if(bg){
       const po = race.pair_odds || null;
       const poMap = po ? (bg.isWide ? po.wide : po.quinella) : null;
@@ -1000,8 +1092,10 @@ function renderIndexTab(){
         '<span class="guide-toggle">' +
         '<button type="button" data-gtype="ワイド" class="' + (bg.betType === "ワイド" ? "on" : "") + '">ワイド</button>' +
         '<button type="button" data-gtype="馬連" class="' + (bg.betType === "馬連" ? "on" : "") + '">馬連</button>' +
-        '</span><span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></span>' +
-        '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>';
+        '</span>' + wideBuyBadge(race) +
+        '<span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></span>' +
+        '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>' +
+        (wbJudge && wbJudge.status === "buy" ? '<div class="wb-sub">EV 1.00以上のワイドのみ均等買い推奨</div>' : '');
       bg.pairs.forEach((p) => {
         const a = Math.min(bg.axis.number, p.opp.number);
         const b = Math.max(bg.axis.number, p.opp.number);
