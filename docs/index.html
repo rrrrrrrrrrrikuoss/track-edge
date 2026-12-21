@@ -151,11 +151,16 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .mode-toggle{display:inline-flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px}
 .mode-toggle button{min-height:24px;padding:2px 9px;font-size:11.5px;border:none;border-radius:999px;background:transparent;color:var(--dim);font-weight:600}
 .mode-toggle button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
-.mode-toggle button.on.anti-btn{background:#7c3aed;color:#fff}
-.badge-anti-pos{background:rgba(63,185,127,.2);color:#5cd89c;border:1px solid #3fb97f}
-.badge-anti-neg{background:rgba(212,175,55,.16);color:#e6c565;border:1px solid rgba(212,175,55,.45)}
-.anti-guide{border-color:rgba(167,139,250,.45);background:rgba(124,58,237,.08)}
-.anti-guide .bet-guide-head{color:#c4b5fd}
+.mode-toggle button.on.pace-btn{background:#7c3aed;color:#fff}
+.badge-pace-pos{background:rgba(63,185,127,.2);color:#5cd89c;border:1px solid #3fb97f}
+.badge-pace-l3{background:rgba(96,165,250,.2);color:#93c5fd;border:1px solid #60a5fa}
+.badge-pace-neg{background:rgba(212,175,55,.16);color:#e6c565;border:1px solid rgba(212,175,55,.45)}
+.badge-regime-slow{background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid #60a5fa}
+.badge-regime-high{background:rgba(249,115,22,.2);color:#fdba74;border:1px solid #f97316}
+.badge-regime-std{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.badge-bomb{background:rgba(234,88,12,.16);color:#fdba74;border:1px solid rgba(234,88,12,.5)}
+.pace-guide{border-color:rgba(167,139,250,.45);background:rgba(124,58,237,.08)}
+.pace-guide .bet-guide-head{color:#c4b5fd}
 .pill{border:1px solid var(--border);border-radius:999px;padding:2px 9px;min-height:25px;
   background:var(--surface);color:var(--dim);font-size:11.5px}
 .pill.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
@@ -339,7 +344,7 @@ body.static-mode #btnTestJbis{display:none!important}
         <div class="pills" id="sortPills"></div>
         <div class="mode-toggle" id="modeToggle">
           <button type="button" data-imode="standard" class="on">📊 標準指数</button>
-          <button type="button" data-imode="anti" class="anti-btn">⚡ 異端指数</button>
+          <button type="button" data-imode="pace" class="pace-btn">⚡ 展開ミスマッチ</button>
         </div>
       </div>
       <div id="raceCards"></div>
@@ -954,8 +959,8 @@ function reliabilityLabelText(rel){
 function sortHorses(horses){
   const arr = horses.slice();
   if(sortMode === "index"){
-    if(indexMode === "anti"){
-      arr.sort((a, b) => (b.anti_index == null ? -1 : a.anti_index == null ? 1 : b.anti_index - a.anti_index));
+    if(indexMode === "pace"){
+      arr.sort((a, b) => (b.pace_index == null ? -1 : a.pace_index == null ? 1 : b.pace_index - a.pace_index));
     }else{
       arr.sort((a, b) => (b.index == null ? -1 : a.index == null ? 1 : b.index - a.index));
     }
@@ -1122,41 +1127,46 @@ function renderIndexTab(){
 
   // 5. 1-line conclusion bar & bet guide (hidden for reliability === "none")
   if(horses.length && race.reliability !== "none"){
-    if(indexMode === "anti"){
-      const antiSorted = horses.filter((h) => h.anti_index != null).sort((a, b) => b.anti_index - a.anti_index);
-      const a1 = antiSorted[0] || null;
-      const a2 = antiSorted[1] || null;
-      const a3 = antiSorted[2] || null;
-      const fmtA = (h) => h ? esc(h.number + "." + h.name) + " (" + Number(h.anti_index).toFixed(1) + ")" : "—";
+    if(indexMode === "pace"){
+      const paceSorted = horses.filter((h) => h.pace_index != null).sort((a, b) => b.pace_index - a.pace_index);
+      const p1 = paceSorted[0] || null;
+      const p2 = paceSorted[1] || null;
+      const p3 = paceSorted[2] || null;
+      const fmtP = (h) => h ? esc(h.number + "." + h.name) + " (" + Number(h.pace_index).toFixed(1) + ")" : "—";
+      const reg = race.pace_regime || "";
+      const regCls = reg === "スロー" ? "badge-regime-slow" : (reg === "ハイ" ? "badge-regime-high" : "badge-regime-std");
+      const regBadge = reg ? '<span class="badge ' + regCls + '">' + esc(reg) + '</span>' : "";
       head += '<div class="conclusion-bar">' +
-        '<span class="conc-item conc-danger"><span class="conc-lbl">⚡ 異端1位:</span><b>' + fmtA(a1) + '</b></span>' +
-        '<span class="conc-item"><span class="conc-lbl">2位:</span><b>' + fmtA(a2) + '</b></span>' +
-        '<span class="conc-item"><span class="conc-lbl">3位:</span><b>' + fmtA(a3) + '</b></span>' +
+        '<span class="conc-item conc-danger"><span class="conc-lbl">⚡ 展開1位:</span><b>' + fmtP(p1) + '</b></span>' +
+        regBadge +
+        '<span class="conc-item"><span class="conc-lbl">2位:</span><b>' + fmtP(p2) + '</b></span>' +
+        '<span class="conc-item"><span class="conc-lbl">3位:</span><b>' + fmtP(p3) + '</b></span>' +
         '</div>';
 
-      if(a1 && a2){
-        const opps = a3 ? [a2, a3] : [a2];
+      if(p1 && p2){
+        const opps = p3 ? [p2, p3] : [p2];
         const po = race.pair_odds || null;
         const wMap = po && po.wide ? po.wide : null;
-        head += '<div class="bet-guide anti-guide"><div class="bet-guide-head">' +
-          '<span class="bet-guide-left"><span>⚡ 異端ワイド目安（1位 → 2, 3位）</span>' +
-          '<span class="dim small">軸 ⚡' + a1.number + '.' + esc(a1.name) + '</span></span>' +
+        head += '<div class="bet-guide pace-guide"><div class="bet-guide-head">' +
+          '<span class="bet-guide-left"><span>⚡ 展開ワイド目安（1位 → 2, 3位）</span>' +
+          regBadge +
+          '<span class="dim small">軸 ⚡' + p1.number + '.' + esc(p1.name) + '</span></span>' +
           '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>';
         opps.forEach((opp, oi) => {
-          const pkey = Math.min(a1.number, opp.number) + "-" + Math.max(a1.number, opp.number);
+          const pkey = Math.min(p1.number, opp.number) + "-" + Math.max(p1.number, opp.number);
           const raw = wMap ? wMap[pkey] : null;
-          const fa = a1.result_finish, fb = opp.result_finish;
+          const fa = p1.result_finish, fb = opp.result_finish;
           const hit = (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3);
           const oddsTxt = (Array.isArray(raw) && raw.length >= 2)
             ? '<span>ワイド実オッズ: <b>' + Number(raw[0]).toFixed(1) + '〜' + Number(raw[1]).toFixed(1) + '倍</b></span>'
             : '<span class="dim">ワイドオッズ未取得</span>';
           head += '<div class="bet-guide-row">' +
-            '<span><b>⚡' + a1.number + ' - ' + opp.number + '</b>（' + esc(opp.name) + ' / 異端' + (oi + 2) + '位 ' + Number(opp.anti_index).toFixed(1) + '）' +
+            '<span><b>⚡' + p1.number + ' - ' + opp.number + '</b>（' + esc(opp.name) + ' / 展開' + (oi + 2) + '位 ' + Number(opp.pace_index).toFixed(1) + '）' +
             (hit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</span>' +
             oddsTxt + '</div>';
         });
         head += '<div class="bet-guide-foot">' +
-          '<span class="bet-guide-note">※市場バイアスを排した純粋走力＋差し込み＋大敗バウンス偏差値</span>' +
+          '<span class="bet-guide-note">※展開利＋純粋フロア＋相対上がり順位の偏差値（芝ダ替わり減点）</span>' +
           (po && po.fetched_at ? '<span class="bet-guide-note">連系オッズ: ' + esc(fmtTime(po.fetched_at)) + '</span>' : '') +
           '</div></div>';
       }
@@ -1279,20 +1289,23 @@ function renderIndexTab(){
     const evTxt = h.ev != null
       ? '<span class="' + (h.ev >= 1 ? "ev-high" : "") + '">EV ' + h.ev.toFixed(2) + "</span>"
       : "EV —";
-    const idxTxt = indexMode === "anti"
-      ? (h.anti_index != null ? '<span class="purple-text">異端 ' + Number(h.anti_index).toFixed(1) + '</span>' : "異端 —")
+    const idxTxt = indexMode === "pace"
+      ? (h.pace_index != null ? '<span class="purple-text">展開 ' + Number(h.pace_index).toFixed(1) + '</span>' : "展開 —")
       : (h.index != null ? "指数 " + h.index.toFixed(1) + " / AI " + (h.ai_win_rate * 100).toFixed(1) + "%" : "指数 —");
     let line1 = '<div class="horse-line1">' + umabanBadge(h.frame, h.number) +
       '<span class="horse-name">' + esc(h.name) + "</span>" + finishBadge(h.result_finish);
-    if(indexMode === "anti"){
-      (h.anti_tags || []).forEach((tg) => {
-        const cls = (tg === "差し込" || tg === "道悪→良") ? "badge-anti-pos" : "badge-anti-neg";
+    if(indexMode === "pace"){
+      (h.pace_tags || []).forEach((tg) => {
+        const cls = tg === "展開利" ? "badge-pace-pos" : (tg === "上がり上位" ? "badge-pace-l3" : "badge-pace-neg");
         line1 += '<span class="badge ' + cls + '">' + esc(tg) + '</span>';
       });
     }else{
       if(h.dangerous) line1 += '<span class="badge badge-danger" title="指数は低めだが上位人気。調教・素質・昇級の勢い等を要確認">👀人気</span>';
       if(h.hole) line1 += '<span class="badge badge-hole">🔥穴</span>';
       line1 += (h.edge_grade ? gradeBadge(h.edge_grade, "edge") : "");
+    }
+    if(h.bomb_hole){
+      line1 += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
     }
     line1 += '<span class="dim small">' + esc(h.jockey || "") +
       (h.weight ? " " + h.weight + "kg" : "") +
@@ -1473,7 +1486,7 @@ document.querySelectorAll("#modeToggle button").forEach((b) => {
     const next = b.dataset.imode;
     if(next === indexMode) return;
     indexMode = next;
-    if(indexMode === "anti") sortMode = "index";
+    if(indexMode === "pace") sortMode = "index";
     renderIndexTab();
   });
 });
