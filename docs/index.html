@@ -308,9 +308,15 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .value-row{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;
   border-top:1px solid var(--border);padding:7px 0;font-size:13px}
 .value-row:first-of-type{border-top:none}
-.wx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.wx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.wx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
 .wx-card h3{margin:0 0 2px;font-size:14px;color:var(--accent)}
+.bias-memo{margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-size:11.5px;line-height:1.45;color:var(--dim)}
+.bias-memo-head{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+.bias-line{margin:3px 0;padding:2px 6px;border-left:2px solid rgba(148,163,184,.3);border-radius:0 4px 4px 0;background:rgba(255,255,255,.02)}
+.bias-line.wet{border-left-color:#38bdf8;background:rgba(56,189,248,.06);color:#cbd5e1}
+.bias-line.venue-note{border-left-color:rgba(212,175,55,.45);color:#b6bdce}
+.bias-line b{color:var(--text);font-weight:700}
 .diag{font-size:12px;overflow-x:auto}
 .diag table{width:100%;border-collapse:collapse}
 .diag td,.diag th{border-bottom:1px solid var(--border);padding:3px 4px;text-align:left;vertical-align:top}
@@ -1535,9 +1541,94 @@ function renderValueTab(){
   ).join("");
 }
 
+const SEASON_BABA_BIAS = {
+  "冬": {
+    label: "冬(12-2月)",
+    "芝": {
+      "良": "先行優位(4角前62%)・大型500kg+有利／小型450kg未満割引",
+      "稍重": "⚠️冬芝稍重は波乱ゾーン(7人~勝20%)・外枠＆大型500kg+有利・前残り(71%)・🔥芝JS好機",
+      "重・不良": "1人気複勝48%へ低下・内〜中枠＆中団寄り・🔄逆張り自動見送り／🔥芝JS好機",
+    },
+    "ダ": {
+      "良": "標準決着・大型500kg+有利／小型450kg未満割引",
+      "稍重": "内枠不利(AE0.82)・外枠＆大型500kg+有利",
+      "重・不良": "超前残り(4角前79%)・内枠＆大型500kg+有利・地力重視",
+    },
+  },
+  "春": {
+    label: "春(3-5月)",
+    "芝": {
+      "良": "標準〜やや差し届く・大型500kg+やや有利",
+      "稍重": "1人気安定(勝35%)・外枠有利(AE1.12)・🔥芝JS好機",
+      "重・不良": "1人気勝24%へ低下・内枠有利(AE1.11)／外枠割引(0.90)・中団差し優位",
+    },
+    "ダ": {
+      "良": "標準決着・外枠やや有利",
+      "稍重": "1人気安定(勝37%)・外枠やや有利",
+      "重・不良": "超前残り(4角前80%)・内〜中枠＆大型500kg+有利／外枠割引",
+    },
+  },
+  "夏": {
+    label: "夏(6-8月)",
+    "芝": {
+      "良": "先行優位(4角前62%)・1人気堅実(勝35%)",
+      "稍重": "荒れにくい(1人気勝38%)・先行＆外枠有利・小型馬も好走",
+      "重・不良": "外差し＆小型450kg未満有利(上り3位内勝84%・後方AE1.75)",
+    },
+    "ダ": {
+      "良": "先行有利(4角前78%)・外枠やや有利",
+      "稍重": "外枠有利(AE1.20)／内枠不利(0.75)",
+      "重・不良": "内枠逆転(AE1.15)・差しも届く(後方AE1.29)",
+    },
+  },
+  "秋": {
+    label: "秋(9-11月)",
+    "芝": {
+      "良": "年間で最も差しが届く(4角前52%・中団AE1.08)",
+      "稍重": "波乱寄り(1人気勝27%)・内枠＆中団有利",
+      "重・不良": "大荒れ注意(1人気勝23%)・内〜中枠圧勝／外枠厳禁(AE0.59)",
+    },
+    "ダ": {
+      "良": "標準決着",
+      "稍重": "年間最堅(1人気勝42%・複70%)・外枠有利／内枠不利",
+      "重・不良": "人気通り堅め(1人気勝38%)・中団〜外枠やや有利",
+    },
+  },
+};
+
+const WINTER_VENUE_MEMO = {
+  "中山": "芝道悪＝内前極端(4角前82%) ／ ダ道悪＝外前極端(4角前90%・1人勝40%)",
+  "東京": "芝良＝内枠圧勝(内1.16 vs 外0.71) ／ ダ良＝1人勝43%・ダ道悪＝内差し浮上",
+  "京都": "芝道悪＝外枠有利(1.21) ／ ダ道悪＝内枠厳禁(0.61)・外前81%",
+  "阪神": "芝＝良/道悪とも全国一堅い(1人勝40〜44%) ／ ダ道悪＝外枠有利(1.15)",
+  "中京": "芝道悪＝波乱＆内枠浮上(1.07) ／ ダ良＝内枠有利(1.24)・ダ道悪＝1人勝41%",
+  "小倉": "芝道悪＝冬最大の波乱場(1人勝24%・外1.18) ／ ダ道悪＝前残り85%",
+};
+
+function getSeasonKey(dateStr){
+  const m = String(dateStr || "").match(/^\d{4}-(\d{2})-/);
+  const mo = m ? parseInt(m[1], 10) : (new Date().getMonth() + 1);
+  if(mo === 12 || mo === 1 || mo === 2) return "冬";
+  if(mo >= 3 && mo <= 5) return "春";
+  if(mo >= 6 && mo <= 8) return "夏";
+  return "秋";
+}
+
+function mapGoingBucket(g){
+  if(!g) return null;
+  if(g === "良") return "良";
+  if(g === "稍重" || g === "稍") return "稍重";
+  if(g === "重" || g === "不良" || g === "不") return "重・不良";
+  return null;
+}
+
 function renderWeatherTab(){
   const grid = $("wxGrid");
   const wx = state.weather, baba = state.baba;
+  const activeDate = (state.race_day && state.race_day.date) || (baba && baba.target_date) || todayJstStr();
+  const seasonKey = getSeasonKey(activeDate);
+  const seasonInfo = SEASON_BABA_BIAS[seasonKey];
+
   $("wxFetchedAt").textContent =
     (wx ? "天気: " + fmtTime(wx.fetched_at) + " / " : "天気: 未取得 / ") +
     (baba ? "馬場: " + fmtTime(baba.fetched_at) : "馬場: 未取得");
@@ -1562,6 +1653,28 @@ function renderWeatherTab(){
     }else{
       html += '<div class="dim" style="margin-top:4px">馬場：未発表</div>';
     }
+
+    if(b && (b.turf || b.dirt) && seasonInfo){
+      const lines = [];
+      const tb = mapGoingBucket(b.turf);
+      if(tb && seasonInfo["芝"][tb]){
+        const isWet = tb !== "良";
+        lines.push('<div class="bias-line' + (isWet ? " wet" : "") + '"><b>芝[' + esc(b.turf) + ']：</b>' + esc(seasonInfo["芝"][tb]) + '</div>');
+      }
+      const dbk = mapGoingBucket(b.dirt);
+      if(dbk && seasonInfo["ダ"][dbk]){
+        const isWet = dbk !== "良";
+        lines.push('<div class="bias-line' + (isWet ? " wet" : "") + '"><b>ダ[' + esc(b.dirt) + ']：</b>' + esc(seasonInfo["ダ"][dbk]) + '</div>');
+      }
+      if(seasonKey === "冬" && WINTER_VENUE_MEMO[v.name]){
+        lines.push('<div class="bias-line venue-note"><b>' + esc(v.name) + 'メモ：</b>' + esc(WINTER_VENUE_MEMO[v.name]) + '</div>');
+      }
+      if(lines.length){
+        html += '<div class="bias-memo"><div class="bias-memo-head">📌 ' + esc(seasonInfo.label) + 'バイアス</div>' +
+          lines.join("") + '</div>';
+      }
+    }
+
     card.innerHTML = html;
     grid.appendChild(card);
   });
