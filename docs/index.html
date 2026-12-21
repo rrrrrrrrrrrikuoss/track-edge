@@ -177,6 +177,12 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .badge-bomb{background:rgba(249,115,22,.14);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
 .badge-sign-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
 .badge-js-turf-s{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+.badge-js-long-hole{background:linear-gradient(135deg,#be185d,#e11d48);color:#fff;border:1px solid #fb7185;font-weight:800}
+.spice-card{background:var(--surface);border:1px solid rgba(244,63,94,.4);border-left:3px solid #f43f5e;
+  border-radius:10px;padding:8px 11px;margin:6px 0;cursor:pointer;transition:border-color .15s}
+.spice-card:hover{border-color:#fb7185}
+.spice-sec{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0}
+.spice-sec h3{margin:0 0 6px;font-size:13.5px;color:#fda4af}
 .badge-tight-turn{background:transparent;color:#8b92a5;border:1px solid rgba(255,255,255,.14);font-weight:600}
 .badge-pb-S{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none;font-weight:800}
 .badge-pb-A{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
@@ -394,6 +400,7 @@ body.static-mode #btnTestJbis{display:none!important}
       <li><b>🔄 逆張り巻き返し指数</b>：市場の前走着順への過剰反応を突く指標（純粋フロア・騎手強化・JS・人気裏切り・前走不利を加点、フロック好走・連闘・7歳以上を減点）。</li>
       <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点）。</li>
       <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み、上位人気×<code>E</code>に<code>⚠️危険</code>）。<code>連闘</code>（14日以内）・<code>7歳+</code> は消し・割引目安です。</li>
+      <li><b>🎯芝長JS穴</b>：芝1800m超で7番人気以下かつJS1位(S)の単勝大穴スパイス枠（小額推奨）。</li>
     </ul>
   </div>
 </div>
@@ -428,6 +435,7 @@ body.static-mode #btnTestJbis{display:none!important}
   </section>
 
   <section class="tab" id="tab-value">
+    <div id="turfLongSpice"></div>
     <div class="card">
       <h2>🔥 妙味馬まとめ</h2>
       <div class="dim small">EV（期待値）の高い馬を全開催場横断でEV降順に表示します。</div>
@@ -1306,7 +1314,11 @@ function renderIndexTab(){
     // Critical tags only
     let tagsHtml = finishBadge(h.result_finish);
     if(h.sign_danger) tagsHtml += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
-    if(h.js_turf_s) tagsHtml += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS">🎯芝JS</span>';
+    if(h.js_turf_long_hole){
+      tagsHtml += '<span class="badge badge-js-long-hole" title="芝1800m超 × 7番人気以下 × JS1位(S)（単勝スパイス枠）">🎯芝長JS穴</span>';
+    }else if(h.js_turf_s){
+      tagsHtml += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS">🎯芝JS</span>';
+    }
     if(h.bomb_hole) tagsHtml += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
     if(h.is_tight_turn) tagsHtml += '<span class="badge badge-tight-turn" title="前走から14日以内（連闘・中1週）">連闘</span>';
     if(h.is_old) tagsHtml += '<span class="badge badge-tight-turn" title="7歳以上">7歳+</span>';
@@ -1382,9 +1394,71 @@ function renderIndexTab(){
 }
 
 function renderValueTab(){
+  const day = state.race_day;
+
+  // 🎯 芝長距離JS単勝穴 section at top of Value tab
+  const spiceEl = $("turfLongSpice");
+  if(spiceEl){
+    const spiceItems = [];
+    if(day && day.venues){
+      day.venues.forEach((v, vi) => {
+        (v.races || []).forEach((r) => {
+          (r.horses || []).forEach((h) => {
+            if(h.js_turf_long_hole){
+              const m = parseStartMin(r.start_time);
+              spiceItems.push({venue: v.name, vi, race: r, horse: h, startMin: m == null ? 9999 : m});
+            }
+          });
+        });
+      });
+      spiceItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+    }
+    spiceEl.innerHTML = "";
+    const sec = document.createElement("div");
+    sec.className = "spice-sec";
+    sec.innerHTML = '<h3>🎯 芝長距離JS単勝穴（芝1800m超 × 7人気以下 × JS1位S）</h3>';
+    if(!spiceItems.length){
+      const p = document.createElement("div");
+      p.className = "dim small";
+      p.textContent = "本日の該当なし";
+      sec.appendChild(p);
+    }else{
+      spiceItems.forEach((it) => {
+        const r = it.race, h = it.horse;
+        const c = document.createElement("div");
+        c.className = "spice-card";
+        const oddsStr = (r.odds_announced && h.odds != null)
+          ? esc(h.odds) + "倍（" + (h.popularity || "—") + "人気）"
+          : "未発表";
+        c.innerHTML =
+          '<div class="pick-l1">' +
+            '<span class="badge badge-js-long-hole">🎯芝長JS穴</span>' +
+            '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
+            (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
+            '<span>' + esc(r.title || "") + '（' + esc(r.surface || "") + (r.distance || "") + 'm）</span>' +
+          '</div>' +
+          '<div class="pick-l2">' +
+            umabanBadge(h.frame, h.number) +
+            '<b>' + esc(h.name) + '</b>' + finishBadge(h.result_finish) +
+            '<span class="dim small">（' + esc(h.jockey || "") + '）</span>' +
+            '<span>' + oddsStr + '</span>' +
+            '<span class="sign-cell sign-S" style="display:inline-flex">JS ' + esc(h.js_rank) + ' ' + Number(h.js_val).toFixed(2) + '</span>' +
+          '</div>';
+        c.addEventListener("click", () => {
+          selectedVenue = it.venue;
+          selectedRace = r.race_no;
+          switchTab("tab-index");
+          render();
+          window.scrollTo({top: 0, behavior: "smooth"});
+        });
+        sec.appendChild(c);
+      });
+    }
+    spiceEl.appendChild(sec);
+  }
+
   const box = $("venueDayBtns");
   box.innerHTML = "";
-  const day = state.race_day;
   const venues = day ? day.venues : state.venues;
   venues.forEach((v) => {
     const b = document.createElement("button");
