@@ -160,6 +160,11 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .badge-regime-std{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
 .badge-bomb{background:rgba(234,88,12,.16);color:#fdba74;border:1px solid rgba(234,88,12,.5)}
 .badge-sign-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.badge-js-turf-s{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981}
+.badge-tight-turn{background:transparent;color:#9ca3af;border:1px solid #4b5563;font-weight:600}
+.badge-pb-S{background:linear-gradient(135deg,#dc2626,#ea580c);color:#fff;border:1px solid #f97316}
+.badge-pb-A{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b}
+.pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);border-radius:4px;padding:0 5px}
 .badge-sign-S{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid #f43f5e}
 .badge-sign-A{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid #3b82f6}
 .badge-sign-B{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
@@ -419,7 +424,8 @@ let lastBannerText = null;
 let lastStoppedReason = null;
 let guideTypeOverride = {}; // { race_id: "ワイド" | "馬連" }
 let wideFilterOnly = false;
-let indexMode = "standard"; // "standard" | "anti"
+let paceBattleFilterOnly = false;
+let indexMode = "standard"; // "standard" | "pace"
 
 const $ = (id) => document.getElementById(id);
 
@@ -642,31 +648,51 @@ function renderPicksTab(){
   empty.style.display = "none";
   body.innerHTML = "";
 
-  // Filter toggle bar for wide buy/candidate races
+  // Filter toggle bar for wide buy/candidate & pace_battle races
   const wideItems = [];
+  const pbItems = [];
   if(day && day.venues){
     day.venues.forEach((v, vi) => {
       (v.races || []).forEach((r) => {
+        const horses = r.horses || [];
         const j = computeWideBuyJudge(r);
-        if(j && (j.status === "buy" || j.status === "candidate")){
-          const horses = r.horses || [];
+        const pb = r.pace_battle || null;
+        const isWideTarget = !!(j && (j.status === "buy" || j.status === "candidate"));
+        const isPbTarget = !!(pb && (pb.grade === "S" || pb.grade === "A"));
+        if(isWideTarget || isPbTarget){
           const idxSorted = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
           const top1 = idxSorted[0] || null;
           const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
           const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
           const m = parseStartMin(r.start_time);
-          wideItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m, judge: j});
+          const item = {venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m, judge: j, pb};
+          if(isWideTarget) wideItems.push(item);
+          if(isPbTarget) pbItems.push(item);
         }
       });
     });
     wideItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+    pbItems.sort((a, b) => ((a.pb.grade === "S" ? 0 : 1) - (b.pb.grade === "S" ? 0 : 1)) || (a.startMin - b.startMin) || (a.vi - b.vi));
   }
   const fbar = document.createElement("div");
   fbar.className = "pick-filter-bar";
+  const pbBtn = document.createElement("button");
+  pbBtn.className = "pick-filter-btn" + (paceBattleFilterOnly ? " on" : "");
+  pbBtn.textContent = "🔥 芝JS勝負のみ（" + pbItems.length + "R）";
+  pbBtn.addEventListener("click", () => {
+    paceBattleFilterOnly = !paceBattleFilterOnly;
+    if(paceBattleFilterOnly) wideFilterOnly = false;
+    renderPicksTab();
+  });
+  fbar.appendChild(pbBtn);
   const fbtn = document.createElement("button");
   fbtn.className = "pick-filter-btn" + (wideFilterOnly ? " on" : "");
   fbtn.textContent = "🎯 ワイド買い/候補のみ（" + wideItems.length + "R）";
-  fbtn.addEventListener("click", () => { wideFilterOnly = !wideFilterOnly; renderPicksTab(); });
+  fbtn.addEventListener("click", () => {
+    wideFilterOnly = !wideFilterOnly;
+    if(wideFilterOnly) paceBattleFilterOnly = false;
+    renderPicksTab();
+  });
   fbar.appendChild(fbtn);
   body.appendChild(fbar);
 
@@ -684,10 +710,18 @@ function renderPicksTab(){
       card.className = "pick-card rank-" + rankCode + (r.reliability === "none" ? " is-none" : "");
       const fbRank = typeof badgeFn === "function" ? badgeFn(it) : badgeFn;
       const mainBadge = primaryListBadge(r, fbRank);
-      let html = '<div class="pick-l1">' + mainBadge +
+      const pb = r.pace_battle || null;
+      const pbBadgeHtml = (pb && (pb.grade === "S" || pb.grade === "A"))
+        ? '<span class="badge badge-pb-' + esc(pb.grade) + '">' + esc(pb.label) + '</span>'
+        : "";
+      let html = '<div class="pick-l1">' + (pbBadgeHtml || mainBadge) +
         '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
         (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
         '<span>' + esc(r.title || "") + (r.surface ? ' (' + esc(r.surface) + (r.distance || '') + 'm)' : '') + '</span></div>';
+      if(pb && (pb.grade === "S" || pb.grade === "A") && pb.wide_picks && pb.wide_picks.length){
+        html += '<div class="pick-l4"><span class="pb-picks-chip">ワイド ' + esc(pb.wide_picks.join(", ")) + '</span>' +
+          (r.pace_regime ? ' <span class="dim small">ペース:' + esc(r.pace_regime) + '</span>' : '') + '</div>';
+      }
 
       if(top1){
         const oddsStr = (r.odds_announced && top1.odds != null)
@@ -733,6 +767,7 @@ function renderPicksTab(){
       card.addEventListener("click", () => {
         selectedVenue = it.venue;
         selectedRace = r.race_no;
+        if(paceBattleFilterOnly) indexMode = "pace";
         switchTab("tab-index");
         render();
         window.scrollTo({top: 0, behavior: "smooth"});
@@ -740,6 +775,18 @@ function renderPicksTab(){
       body.appendChild(card);
     });
   };
+
+  if(paceBattleFilterOnly){
+    if(!pbItems.length){
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = "🔥芝JS勝負に該当するレースはありません。";
+      body.appendChild(d);
+    }else{
+      renderSection("🔥 芝JS勝負レース（展開ミスマッチ×騎手JS）", pbItems, "S", () => "");
+    }
+    return;
+  }
 
   if(wideFilterOnly){
     if(!wideItems.length){
@@ -1132,8 +1179,13 @@ function renderIndexTab(){
   );
   if(race.odds_fetched_at) metaParts.push("オッズ:" + fmtTime(race.odds_fetched_at));
 
+  const pbR = race.pace_battle || null;
+  const pbHeadHtml = (pbR && (pbR.grade === "S" || pbR.grade === "A"))
+    ? '<span class="badge badge-pb-' + esc(pbR.grade) + '">' + esc(pbR.label) + '</span>' +
+      (pbR.wide_picks && pbR.wide_picks.length ? '<span class="pb-picks-chip">ワイド ' + esc(pbR.wide_picks.join(", ")) + '</span>' : '')
+    : "";
   let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
-    (race.start_time ? " " + esc(race.start_time) : "") + wideBuyBadge(race) + '</h2>' +
+    (race.start_time ? " " + esc(race.start_time) : "") + pbHeadHtml + wideBuyBadge(race) + '</h2>' +
     '<div class="race-acts">' +
     (horses.length ? "" : '<button class="small" data-act="card">出馬表取得</button>') +
     '<button class="small" data-act="odds">オッズ更新</button></div></div>';
@@ -1337,6 +1389,12 @@ function renderIndexTab(){
     }
     if(h.sign_danger){
       line1 += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
+    }
+    if(h.js_turf_s){
+      line1 += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS（2026通年単回123.9%）">🎯芝JS特注</span>';
+    }
+    if(h.is_tight_turn){
+      line1 += '<span class="badge badge-tight-turn" title="前走から14日以内（連闘・中1週）">連闘/中1週</span>';
     }
     line1 += '<span class="dim small">' + esc(h.jockey || "") +
       (h.weight ? " " + h.weight + "kg" : "") +
