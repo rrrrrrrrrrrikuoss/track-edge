@@ -6,25 +6,39 @@
 <title>TRACK EDGE</title>
 <style>
 :root{
-  --bg:#0a0a0b; --surface:#17181d; --surface2:#1f2026;
+  --bg:#0f1117; --surface:#171a23; --surface2:#1e222e;
   --accent:#d4af37; --on-accent:#171300;
-  --text:#ececf1; --dim:#9a9aa5; --border:#26272e;
-  --red:#e5484d; --blue:#4a9eff; --green:#3fb97f; --orange:#ff8c24; --purple:#c4b5fd;
+  --text:#eef0f6; --dim:#8b92a5; --border:rgba(255,255,255,0.08);
+  --red:#ef4444; --blue:#38bdf8; --green:#34d399; --orange:#f97316; --purple:#c4b5fd;
 }
 *{box-sizing:border-box}
 html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
   font-size:14px;line-height:1.45;padding-bottom:24px}
-button{min-height:30px;cursor:pointer;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text);border-radius:8px;padding:4px 10px;font-size:13px}
+button{min-height:28px;cursor:pointer;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);border-radius:7px;padding:3px 9px;font-size:12.5px}
 button:disabled{opacity:.5;cursor:wait}
 button.gold{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
-button.small{min-height:26px;padding:2px 8px;font-size:12px}
+button.small{min-height:24px;padding:2px 8px;font-size:11.5px}
+.icon-btn{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:12px;font-weight:700;
+  color:var(--dim);background:var(--surface);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.22)}
+
+/* Help modal */
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.68);
+  display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.on{display:flex}
+.modal-box{background:var(--surface);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  max-width:520px;width:100%;max-height:82vh;overflow-y:auto;padding:14px 16px;
+  box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.modal-head h3{margin:0;font-size:14px;color:var(--accent)}
 
 /* 1. Slim 1-line header */
-header{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.96);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:6px 10px}
+header{position:sticky;top:0;z-index:30;background:rgba(15,17,23,.95);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:5px 10px}
 .head-bar{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .head-left{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .logo{margin:0;font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--accent);white-space:nowrap}
@@ -147,46 +161,79 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .race-chip.on .rc-hole{color:#7a3200}
 
 .pills-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
-.pills{display:flex;gap:5px;flex-wrap:wrap}
-.mode-toggle{display:inline-flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px}
-.mode-toggle button{min-height:24px;padding:2px 9px;font-size:11.5px;border:none;border-radius:999px;background:transparent;color:var(--dim);font-weight:600}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.mode-toggle{display:inline-flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px}
+.mode-toggle button{min-height:24px;padding:2px 10px;font-size:11.5px;border:none;border-radius:999px;background:transparent;color:var(--dim);font-weight:600}
 .mode-toggle button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
-.mode-toggle button.on.pace-btn{background:#7c3aed;color:#fff}
-.badge-pace-pos{background:rgba(63,185,127,.2);color:#5cd89c;border:1px solid #3fb97f}
-.badge-pace-l3{background:rgba(96,165,250,.2);color:#93c5fd;border:1px solid #60a5fa}
-.badge-pace-neg{background:rgba(212,175,55,.16);color:#e6c565;border:1px solid rgba(212,175,55,.45)}
-.badge-regime-slow{background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid #60a5fa}
-.badge-regime-high{background:rgba(249,115,22,.2);color:#fdba74;border:1px solid #f97316}
+.mode-toggle button.on.pace-btn{background:#6d28d9;color:#fff}
+.badge-regime-slow{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.badge-regime-high{background:rgba(249,115,22,.16);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
 .badge-regime-std{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
-.badge-bomb{background:rgba(234,88,12,.16);color:#fdba74;border:1px solid rgba(234,88,12,.5)}
-.badge-sign-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
-.badge-js-turf-s{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981}
-.badge-tight-turn{background:transparent;color:#9ca3af;border:1px solid #4b5563;font-weight:600}
-.badge-pb-S{background:linear-gradient(135deg,#dc2626,#ea580c);color:#fff;border:1px solid #f97316}
-.badge-pb-A{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b}
-.pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);border-radius:4px;padding:0 5px}
-.badge-sign-S{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid #f43f5e}
-.badge-sign-A{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid #3b82f6}
-.badge-sign-B{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-.badge-sign-C{background:transparent;color:var(--dim);border:1px solid var(--border)}
-.badge-sign-E{background:transparent;color:var(--dim);border:1px dashed #6b7280}
-.sign-summary{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;font-size:11.5px;color:var(--dim)}
-.sign-summary b{color:var(--text)}
-.sign-summary .ss-s{color:#fda4af}
-.sign-summary .ss-a{color:#93c5fd}
-.sign-summary .ss-d{color:#fca5a5}
-.pace-guide{border-color:rgba(167,139,250,.45);background:rgba(124,58,237,.08)}
-.pace-guide .bet-guide-head{color:#c4b5fd}
-.pill{border:1px solid var(--border);border-radius:999px;padding:2px 9px;min-height:25px;
-  background:var(--surface);color:var(--dim);font-size:11.5px}
-.pill.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.badge-bomb{background:rgba(249,115,22,.14);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
+.badge-sign-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.badge-js-turf-s{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+.badge-tight-turn{background:transparent;color:#8b92a5;border:1px solid rgba(255,255,255,.14);font-weight:600}
+.badge-pb-S{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none;font-weight:800}
+.badge-pb-A{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:0 5px}
+.pill{border:1px solid var(--border);border-radius:999px;padding:2px 8px;min-height:24px;
+  background:var(--surface);color:var(--dim);font-size:11px}
+.pill.on{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.25);font-weight:700}
 
+/* Unified race card header */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0}
 .card h2{margin:0;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .card h3{margin:0 0 4px;font-size:14px}
 .race-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.race-meta{font-size:11.5px;color:var(--dim);margin-top:2px}
-.race-acts{display:flex;gap:5px;flex-wrap:wrap}
+.race-title-inline{font-size:13px;font-weight:500;color:var(--dim)}
+.race-acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.race-foot-meta{display:flex;justify-content:flex-end;margin-top:4px;font-size:11px;color:rgba(139,146,165,.75)}
+
+/* Compact pace wide strip inside unified header */
+.pace-wide-box{margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border);font-size:12px}
+.pace-wide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.pace-wide-title{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text);font-size:12px}
+.pace-wide-pairs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.pace-wide-pair{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;font-size:12.5px}
+.pace-wide-odds{color:var(--dim);font-size:11.5px}
+
+/* Minimal aligned horse grid */
+.horse-list-head{display:grid;grid-template-columns:minmax(0,1fr) 74px 108px 156px;gap:8px;
+  padding:6px 4px 4px;margin-top:8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  font-size:10.5px;color:var(--dim);letter-spacing:.03em}
+.horse-list-head .hcol-r{text-align:right}
+.horse-list-head .hcol-c{text-align:center}
+.horse{border-bottom:1px solid var(--border);padding:8px 4px;cursor:pointer;transition:background .12s}
+.horse:last-of-type{border-bottom:none}
+.horse:hover{background:rgba(255,255,255,.02)}
+.horse-grid{display:grid;grid-template-columns:minmax(0,1fr) 74px 108px 156px;gap:8px;align-items:center}
+.h-left{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.h-info{min-width:0;flex:1}
+.h-name-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.horse-name{font-weight:700;font-size:14px;color:#fff}
+.h-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:1px}
+.h-note-tag{font-size:10.5px;color:#94a3b8}
+.h-note-tag.neg{color:#caa961}
+.h-idx{text-align:center;font-variant-numeric:tabular-nums}
+.h-idx-val{font-size:16px;font-weight:800;color:var(--text);line-height:1.15;
+  display:inline-block;padding:2px 6px;border-radius:6px}
+.h-idx-val.top3{background:rgba(212,175,55,.14);color:#f3d266}
+.h-idx-val.top3-pace{background:rgba(139,92,246,.2);color:#ddd6fe}
+.h-idx-sub{font-size:10.5px;color:var(--dim);margin-top:1px}
+.h-odds{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--text)}
+.h-odds-pop{color:var(--dim);font-size:11px}
+.h-ev-sub{font-size:10.5px;color:var(--dim);margin-top:1px}
+.h-signs{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-variant-numeric:tabular-nums}
+.sign-cell{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;
+  padding:2px 4px;font-size:11px;white-space:nowrap}
+.sign-lbl{font-size:9.5px;opacity:.7;font-weight:600}
+.sign-S{background:rgba(244,63,94,.18);color:#fda4af;border:1px solid rgba(244,63,94,.55);font-weight:700}
+.sign-A{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);font-weight:700}
+.sign-B{color:#9ca3af;border:1px solid transparent}
+.sign-C{color:#6b7280;border:1px solid transparent}
+.sign-E{color:#6b7280;border:1px dashed rgba(255,255,255,.18)}
+.sign-na{color:rgba(139,146,165,.45);border:1px solid transparent}
 
 /* 5. 1-line conclusion bar */
 .conclusion-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:7px 0 4px;
@@ -217,11 +264,6 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .empty{border:1px dashed var(--border);border-radius:10px;padding:18px 12px;
   text-align:center;color:var(--dim);margin:10px 0}
 
-.horse{border-top:1px solid var(--border);padding:6px 0}
-.horse:first-of-type{border-top:none}
-.horse-line1{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.horse-line2{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:2px;padding-left:28px}
-.horse-name{font-weight:700;font-size:14px}
 .horse .badge{font-size:10px;padding:0 4px;line-height:1.45}
 .badge{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;line-height:1.6}
 .badge-S{background:#d4af37;color:#171300}
@@ -283,12 +325,20 @@ body.static-mode #btnBaba,
 body.static-mode #btnResults,
 body.static-mode #btnTestJbis{display:none!important}
 
+@media (max-width: 640px){
+  .horse-list-head{display:none}
+  .horse-grid{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .h-left{grid-column:1;grid-row:1}
+  .h-idx{grid-column:2;grid-row:1;text-align:right}
+  .h-odds{grid-column:1;grid-row:2;text-align:left;padding-left:30px;display:flex;align-items:center;gap:8px}
+  .h-signs{grid-column:2;grid-row:2;justify-content:end}
+}
 @media (max-width: 520px){
   .logo{font-size:13px}
   .head-date{font-size:11px}
   #btnRefreshAll,#btnFetchResults{font-size:11px;padding:2px 7px}
   .top-tabs button{font-size:11.5px}
-  .horse-line2,.past{padding-left:0}
+  .past{padding-left:0}
   .conclusion-bar{font-size:12px;gap:4px 10px}
 }
 </style>
@@ -308,6 +358,7 @@ body.static-mode #btnTestJbis{display:none!important}
       <span class="static-pill">閲覧専用</span>
       <button id="btnFetchResults" title="発走済みの未取得確定結果をまとめて取得">🏁 結果一括取得</button>
       <button id="btnRefreshAll" class="gold">🔄 全更新</button>
+      <button id="btnHelp" class="icon-btn" title="指数の見方・注意点">?</button>
     </div>
   </div>
   <div id="progress"><div class="bar"><div id="progressBar"></div></div>
@@ -326,19 +377,25 @@ body.static-mode #btnTestJbis{display:none!important}
 <div id="backoff"></div>
 <div id="toastWrap"></div>
 
-<main>
-  <details class="guide-box">
-    <summary>ℹ 指数を使う上での注意点</summary>
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-label="指数の見方・注意点">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>ℹ 指数の見方・注意点</h3>
+      <button type="button" class="small" id="btnHelpClose">閉じる</button>
+    </div>
     <ul class="guide-list">
-      <li><b>前走G1・重賞からの格下げ馬は低めに出やすい</b>：直近走の着順・着差の影響が大きいため、格上戦で大敗して自己条件に戻ってきた馬は本来の実力より指数が低く表示されることがあります。</li>
-      <li><b>昇級初戦・連勝中の馬は控えめに出る傾向がある</b>：クラス補正の仕様上、現級で善戦を続ける馬が高く評価されやすく、下級条件を勝ち上がったばかりの勢いある馬は指数が伸び切らないことがあります。</li>
-      <li><b>「👀 人気先行」を機械的に消さない</b>：過去走の数字は低くても上位人気に推されている馬は、調教・素質・前走の不利など戦績に表れない買い材料を市場が評価しているケースが多くあります。近走の敗因とあわせて確認してください。</li>
-      <li><b>2歳戦・新馬戦・条件替わりは参考程度に</b>：過去走データが少ないレースや芝⇔ダート替わりでは精度が下がります。信頼度バッジ（<code>★高信頼</code> / <code>⚠データ不足</code>）を目安にしてください。</li>
-      <li><b>馬場バイアスは当日の進行に応じて反映</b>：当日のトラックバイアスは終了済みレースの結果から集計するため、午前中の早いレース（1〜3R）は未反映の暫定値になります。</li>
-      <li><b>EV（期待値）はオッズ変動で変わる</b>：確定前のオッズで算出しているため、発走直前のオッズ変動によってEVの基準（1.00前後）が入れ替わることがあります。</li>
+      <li><b>展開ミスマッチ指数</b>：展開利（先行馬比率からのペース判定）＋純粋フロア＋同芝ダ相対上がり順位の偏差値（芝ダ替わり減点あり）。<code>🔥芝JS勝負</code> は芝×展開1位の騎手JS 1.08以上の勝負レースです。</li>
+      <li><b>TS / JS ランク</b>：TS＝過去好走コースと今回コースの3年相関、JS＝騎手の場・距離・脚質・継続のバイアス除去済み条件適性。<code>S</code>/<code>A</code> が強み、上位人気×<code>E</code> に <code>⚠️危険</code> が付きます。</li>
+      <li><b>前走G1・重賞からの格下げ馬は低めに出やすい</b>：直近走の着順・着差の影響が大きいため、格上戦大敗後の自己条件戻りは実力より低く出ることがあります。</li>
+      <li><b>昇級初戦・連勝中の馬は控えめに出る傾向がある</b>：クラス補正の仕様上、現級善戦馬が高く評価されやすく、下級条件勝ち上がり馬は伸び切らないことがあります。</li>
+      <li><b>「👀 人気先行」を機械的に消さない</b>：調教・素質・前走不利など市場が評価する材料があるケースも多く、近走の敗因とあわせて確認してください。</li>
+      <li><b>2歳戦・新馬戦・条件替わりは参考程度に</b>：過去走が少ないレースや芝⇔ダート替わりでは精度が下がります。</li>
+      <li><b>馬場バイアス・EVは変動します</b>：当日バイアスは終了レースから随時集計、EVは確定前オッズによる参考値です。</li>
     </ul>
-  </details>
+  </div>
+</div>
 
+<main>
   <section class="tab" id="tab-picks">
     <div id="picksEmpty" class="empty">勝負レースの抽出データがありません。<br>
       出馬表・オッズを取得すると高信頼レースから自動抽出します。</div>
@@ -348,24 +405,22 @@ body.static-mode #btnTestJbis{display:none!important}
   <section class="tab on" id="tab-index">
     <div class="top-row">
       <div class="chips" id="venueChips"></div>
-      <div class="sum-bar" id="summaryBar"></div>
+      <div id="indexQuickFilter"></div>
     </div>
-    <div class="sum-drawer" id="summaryDrawer"></div>
 
     <div id="indexEmpty" class="empty">レース情報はまだ取得していません。<br>
       右上の「🔄 全更新」を押して取得してください。</div>
     <div id="indexBody" style="display:none">
       <div class="race-chips" id="raceChips"></div>
       <div class="pills-row">
-        <div class="pills" id="sortPills"></div>
         <div class="mode-toggle" id="modeToggle">
           <button type="button" data-imode="standard" class="on">📊 標準指数</button>
           <button type="button" data-imode="pace" class="pace-btn">⚡ 展開ミスマッチ</button>
         </div>
+        <div class="pills" id="sortPills"></div>
       </div>
       <div id="raceCards"></div>
     </div>
-    <p class="note">コース適性はこのサイト独自の計算（同場・同芝ダ2走以上かつ全3走以上）。👀 人気先行＝1〜3人気・指数6位以下（10頭以下は5位以下）・EV0.65未満（前走格上戦からの戻り除外）、穴サイン＝5人気以下（または10倍以上）・指数3位以内・EV1.0以上。指数・AI勝率・EVは参考値です。</p>
   </section>
 
   <section class="tab" id="tab-value">
@@ -1041,80 +1096,35 @@ function sortHorses(horses){
 function renderIndexTab(){
   const day = state.race_day;
   const empty = $("indexEmpty"), body = $("indexBody");
+  const qf = $("indexQuickFilter");
   if(!day || !day.venues.length){
     empty.style.display = "block"; body.style.display = "none";
-    $("summaryBar").innerHTML = "";
-    $("summaryDrawer").classList.remove("on");
+    if(qf) qf.innerHTML = "";
     return;
   }
   const venue = currentVenue();
   if(!venue){ empty.style.display = "block"; body.style.display = "none"; return; }
   empty.style.display = "none"; body.style.display = "block";
 
-  const courseList = [], dangerousList = [];
-  let evPlus = 0;
-  venue.races.forEach((r) => {
-    (r.horses || []).forEach((h) => {
-      const cg = h.course && h.course.grade;
-      if(cg === "S" || cg === "A") courseList.push({race_no: r.race_no, number: h.number, name: h.name, grade: cg});
-      if(h.ev != null && h.ev >= 1.0) evPlus++;
-      if(h.dangerous) dangerousList.push({race_no: r.race_no, number: h.number, name: h.name, pop: h.popularity});
+  const {rankS, rankA} = collectBestRaces(day);
+
+  // Quick filter button: 🔥芝JS勝負のみ
+  if(qf){
+    let pbCount = 0;
+    day.venues.forEach((v) => (v.races || []).forEach((r) => {
+      if(r.pace_battle && (r.pace_battle.grade === "S" || r.pace_battle.grade === "A")) pbCount++;
+    }));
+    qf.innerHTML = "";
+    const pbBtn = document.createElement("button");
+    pbBtn.className = "pick-filter-btn" + (pbCount > 0 ? "" : " dim");
+    pbBtn.textContent = "🔥 芝JS勝負のみ（" + pbCount + "R）";
+    pbBtn.addEventListener("click", () => {
+      paceBattleFilterOnly = true;
+      wideFilterOnly = false;
+      switchTab("tab-picks");
+      renderPicksTab();
     });
-  });
-
-  const {rankS, rankA, provPicks} = collectBestRaces(day);
-  const pickCnt = rankS.length + rankA.length;
-  const provCnt = provPicks.length;
-
-  const sb = $("summaryBar");
-  sb.innerHTML = "";
-  const mkChip = (html, key, onClick) => {
-    const b = document.createElement("button");
-    b.className = "sum-chip" + (openDrawer === key ? " active" : "");
-    b.innerHTML = html;
-    b.addEventListener("click", onClick);
-    sb.appendChild(b);
-  };
-  if(pickCnt > 0){
-    mkChip('🔥 勝負レース: <b style="color:var(--orange)">' + pickCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
-  }else if(provCnt > 0){
-    mkChip('⏳ 暫定勝負: <b style="color:var(--blue)">' + provCnt + 'R</b>', "picks", () => switchTab("tab-picks"));
-  }else{
-    mkChip('🔥 勝負レース: <b>0R</b>', "picks", () => switchTab("tab-picks"));
-  }
-  mkChip('EV1.0+: <b class="gold-text">' + evPlus + '頭</b>', "ev", () => switchTab("tab-value"));
-  mkChip('👀 人気先行: <b class="purple-text">' + dangerousList.length + '頭</b>', "danger", () => {
-    openDrawer = (openDrawer === "danger") ? null : "danger";
-    renderIndexTab();
-  });
-  mkChip('適性S/A: <b>' + courseList.length + '頭</b>', "course", () => {
-    openDrawer = (openDrawer === "course") ? null : "course";
-    renderIndexTab();
-  });
-
-  const dr = $("summaryDrawer");
-  if(openDrawer === "course" || openDrawer === "danger"){
-    dr.classList.add("on");
-    const items = openDrawer === "course" ? courseList : dangerousList;
-    const title = openDrawer === "course" ? venue.name + " コース適性 S/A" : venue.name + " 👀 人気先行（要確認）";
-    dr.innerHTML = '<div class="sum-drawer-head"><span>' + esc(title) + '（' + items.length + '頭）</span>' +
-      '<button class="small" id="closeDrawer">閉じる</button></div><div class="sum-drawer-list" id="drawerList"></div>';
-    $("closeDrawer").addEventListener("click", () => { openDrawer = null; renderIndexTab(); });
-    const dl = $("drawerList");
-    if(!items.length){
-      dl.innerHTML = '<span class="dim">該当馬なし</span>';
-    }else{
-      items.forEach((it) => {
-        const sp = document.createElement("span");
-        sp.className = "sum-item";
-        sp.textContent = it.race_no + "R " + it.number + "番 " + it.name + (it.grade ? " (" + it.grade + ")" : (it.pop ? " (" + it.pop + "人気)" : ""));
-        sp.addEventListener("click", () => { selectedRace = it.race_no; openDrawer = null; render(); });
-        dl.appendChild(sp);
-      });
-    }
-  }else{
-    dr.classList.remove("on");
-    dr.innerHTML = "";
+    qf.appendChild(pbBtn);
   }
 
   const rankMap = new Map();
@@ -1127,9 +1137,14 @@ function renderIndexTab(){
     const b = document.createElement("button");
     const fetched = r.horses && r.horses.length > 0;
     const wb = computeWideBuyJudge(r);
+    const pb = r.pace_battle || null;
     const rk = rankMap.get(venue.name + ":" + r.race_no) || null;
     let oneMark = "";
-    if(wb && wb.status === "buy"){
+    if(pb && pb.grade === "S"){
+      oneMark = '<span class="rc-tag" style="color:var(--orange)" title="' + esc(pb.label) + '">🔥</span>';
+    }else if(pb && pb.grade === "A"){
+      oneMark = '<span class="rc-tag" style="color:#fcd34d" title="' + esc(pb.label) + '">⚡</span>';
+    }else if(wb && wb.status === "buy"){
       oneMark = '<span class="rc-tag" style="color:var(--green)" title="' + esc(wb.label) + '">🎯</span>';
     }else if(wb && wb.status === "candidate"){
       oneMark = '<span class="rc-tag" style="color:var(--blue)" title="ワイド候補">🔍</span>';
@@ -1140,13 +1155,15 @@ function renderIndexTab(){
     }
     b.className = "race-chip" + (r.race_no === selectedRace ? " on" : "") + (fetched ? "" : " faded") + (r.reliability === "none" ? " is-none" : "");
     b.innerHTML = esc(r.race_no + "R") + oneMark;
-    b.title = (r.start_time ? r.start_time + "発走 " : "") + reliabilityLabelText(r.reliability) +
-      (r.avg_past_runs != null ? "（平均" + Number(r.avg_past_runs).toFixed(1) + "走）" : "");
+    b.title = (r.start_time ? r.start_time + "発走 " : "") + (r.title || "");
     b.addEventListener("click", () => { selectedRace = r.race_no; render(); });
     rc.appendChild(b);
   });
 
-  const pills = [["number","馬番順"],["index","指数順"],["ev","EV順"],["popularity","人気順"],["course","コース適性順"],["ts","TS順"],["js","JS順"]];
+  if(indexMode === "pace" && sortMode === "ev") sortMode = "index";
+  const pills = indexMode === "standard"
+    ? [["index","指数順"],["number","馬番順"],["popularity","人気順"],["ev","EV順"],["ts","TS順"],["js","JS順"]]
+    : [["index","指数順"],["number","馬番順"],["popularity","人気順"],["ts","TS順"],["js","JS順"]];
   const sp = $("sortPills");
   sp.innerHTML = "";
   pills.forEach(([mode, label]) => {
@@ -1169,101 +1186,53 @@ function renderIndexTab(){
   const horses = race.horses || [];
 
   const surfLabel = race.surface ? (race.surface === "芝" ? "芝" : "ダ") : "";
-  const metaParts = [];
-  if(race.title) metaParts.push(race.title);
-  if(race.surface) metaParts.push(race.surface + (race.distance || "") + "m");
-  metaParts.push(
-    reliabilityLabelText(race.reliability) +
-    (race.avg_past_runs != null ? "（平均" + Number(race.avg_past_runs).toFixed(1) + "走）" : "") +
-    "・" + surfLabel + (race.bias_reflected ? "バイアス反映済" : "バイアス未反映")
-  );
-  if(race.odds_fetched_at) metaParts.push("オッズ:" + fmtTime(race.odds_fetched_at));
-
+  const titleCond = [race.title || "", race.surface ? (race.surface + (race.distance || "") + "m") : ""].filter(Boolean).join(" ");
   const pbR = race.pace_battle || null;
   const pbHeadHtml = (pbR && (pbR.grade === "S" || pbR.grade === "A"))
-    ? '<span class="badge badge-pb-' + esc(pbR.grade) + '">' + esc(pbR.label) + '</span>' +
-      (pbR.wide_picks && pbR.wide_picks.length ? '<span class="pb-picks-chip">ワイド ' + esc(pbR.wide_picks.join(", ")) + '</span>' : '')
+    ? '<span class="badge badge-pb-' + esc(pbR.grade) + '">' + esc(pbR.label) + '</span>'
     : "";
   let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
-    (race.start_time ? " " + esc(race.start_time) : "") + pbHeadHtml + wideBuyBadge(race) + '</h2>' +
+    (race.start_time ? " " + esc(race.start_time) : "") +
+    pbHeadHtml +
+    (indexMode === "standard" ? wideBuyBadge(race) : "") +
+    (titleCond ? '<span class="race-title-inline">' + esc(titleCond) + '</span>' : "") +
+    '</h2>' +
     '<div class="race-acts">' +
     (horses.length ? "" : '<button class="small" data-act="card">出馬表取得</button>') +
     '<button class="small" data-act="odds">オッズ更新</button></div></div>';
 
-  head += '<div class="race-meta">' + esc(metaParts.join(" / ")) + '</div>';
-
-  if(horses.length && horses.some((h) => h.ts_rank || h.js_rank)){
-    const tsS = horses.filter((h) => h.ts_rank === "S").length;
-    const tsA = horses.filter((h) => h.ts_rank === "A").length;
-    const jsS = horses.filter((h) => h.js_rank === "S").length;
-    const jsA = horses.filter((h) => h.js_rank === "A").length;
-    const sdCnt = horses.filter((h) => h.sign_danger).length;
-    head += '<div class="sign-summary">' +
-      '<span>TS: <b class="ss-s">S×' + tsS + '</b> / <b class="ss-a">A×' + tsA + '</b></span>' +
-      '<span>JS: <b class="ss-s">S×' + jsS + '</b> / <b class="ss-a">A×' + jsA + '</b></span>' +
-      '<span>⚠️危険人気: <b class="' + (sdCnt > 0 ? 'ss-d' : '') + '">' + sdCnt + '頭</b></span>' +
-      '</div>';
-  }
-
-  // 5. 1-line conclusion bar & bet guide (hidden for reliability === "none")
+  // Row 2: Unified compact bet area (pace mode vs standard mode)
   if(horses.length && race.reliability !== "none"){
     if(indexMode === "pace"){
       const paceSorted = horses.filter((h) => h.pace_index != null).sort((a, b) => b.pace_index - a.pace_index);
       const p1 = paceSorted[0] || null;
       const p2 = paceSorted[1] || null;
       const p3 = paceSorted[2] || null;
-      const fmtP = (h) => h ? esc(h.number + "." + h.name) + " (" + Number(h.pace_index).toFixed(1) + ")" : "—";
       const reg = race.pace_regime || "";
       const regCls = reg === "スロー" ? "badge-regime-slow" : (reg === "ハイ" ? "badge-regime-high" : "badge-regime-std");
       const regBadge = reg ? '<span class="badge ' + regCls + '">' + esc(reg) + '</span>' : "";
-      head += '<div class="conclusion-bar">' +
-        '<span class="conc-item conc-danger"><span class="conc-lbl">⚡ 展開1位:</span><b>' + fmtP(p1) + '</b></span>' +
-        regBadge +
-        '<span class="conc-item"><span class="conc-lbl">2位:</span><b>' + fmtP(p2) + '</b></span>' +
-        '<span class="conc-item"><span class="conc-lbl">3位:</span><b>' + fmtP(p3) + '</b></span>' +
-        '</div>';
-
       if(p1 && p2){
         const opps = p3 ? [p2, p3] : [p2];
         const po = race.pair_odds || null;
         const wMap = po && po.wide ? po.wide : null;
-        head += '<div class="bet-guide pace-guide"><div class="bet-guide-head">' +
-          '<span class="bet-guide-left"><span>⚡ 展開ワイド目安（1位 → 2, 3位）</span>' +
-          regBadge +
-          '<span class="dim small">軸 ⚡' + p1.number + '.' + esc(p1.name) + '</span></span>' +
-          '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>';
-        opps.forEach((opp, oi) => {
+        head += '<div class="pace-wide-box"><div class="pace-wide-head">' +
+          '<span class="pace-wide-title">展開ワイド（1位→2,3位）' + regBadge + '</span>' +
+          '<button class="small" data-act="pair_odds">連系オッズ取得</button></div>' +
+          '<div class="pace-wide-pairs">';
+        opps.forEach((opp) => {
           const pkey = Math.min(p1.number, opp.number) + "-" + Math.max(p1.number, opp.number);
           const raw = wMap ? wMap[pkey] : null;
           const fa = p1.result_finish, fb = opp.result_finish;
           const hit = (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3);
           const oddsTxt = (Array.isArray(raw) && raw.length >= 2)
-            ? '<span>ワイド実オッズ: <b>' + Number(raw[0]).toFixed(1) + '〜' + Number(raw[1]).toFixed(1) + '倍</b></span>'
-            : '<span class="dim">ワイドオッズ未取得</span>';
-          head += '<div class="bet-guide-row">' +
-            '<span><b>⚡' + p1.number + ' - ' + opp.number + '</b>（' + esc(opp.name) + ' / 展開' + (oi + 2) + '位 ' + Number(opp.pace_index).toFixed(1) + '）' +
-            (hit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</span>' +
-            oddsTxt + '</div>';
+            ? '<span class="pace-wide-odds">（' + Number(raw[0]).toFixed(1) + '〜' + Number(raw[1]).toFixed(1) + '倍）</span>'
+            : '<span class="pace-wide-odds">（オッズ未取得）</span>';
+          head += '<span class="pace-wide-pair"><b>' + p1.number + ' ' + esc(p1.name) + '</b> － <b>' + opp.number + ' ' + esc(opp.name) + '</b>' +
+            oddsTxt + (hit ? '<span class="badge badge-hit">🎯的中</span>' : '') + '</span>';
         });
-        head += '<div class="bet-guide-foot">' +
-          '<span class="bet-guide-note">※展開利＋純粋フロア＋相対上がり順位の偏差値（芝ダ替わり減点）</span>' +
-          (po && po.fetched_at ? '<span class="bet-guide-note">連系オッズ: ' + esc(fmtTime(po.fetched_at)) + '</span>' : '') +
-          '</div></div>';
+        head += '</div></div>';
       }
     }else{
-      const idxSorted = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
-      const top1 = idxSorted[0] || null;
-      const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
-      const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
-      const topTxt = top1 ? esc(top1.number + "." + top1.name) + " (" + top1.index.toFixed(1) + ")" : "—";
-      const holeTxt = holes.length ? holes.slice(0, 2).map((h) => esc(h.number + "." + h.name) + " (" + (h.ev != null ? h.ev.toFixed(2) : "-") + ")").join(" / ") : "—";
-      const dangerTxt = dangers.length ? dangers.slice(0, 2).map((h) => esc(h.number + "." + h.name)).join(" / ") : "—";
-      head += '<div class="conclusion-bar">' +
-        '<span class="conc-item conc-top"><span class="conc-lbl">◎ 指数1位:</span><b>' + topTxt + '</b></span>' +
-        '<span class="conc-item conc-hole"><span class="conc-lbl">🔥 穴:</span><b>' + holeTxt + '</b></span>' +
-        '<span class="conc-item conc-danger"><span class="conc-lbl">👀 人気先行:</span><b>' + dangerTxt + '</b></span>' +
-        '</div>';
-
       const selType = guideTypeOverride[race.race_id] || null;
       const bg = computeBetGuide(race, selType);
       const wbJudge = computeWideBuyJudge(race);
@@ -1275,9 +1244,9 @@ function renderIndexTab(){
           '<span class="guide-toggle">' +
           '<button type="button" data-gtype="ワイド" class="' + (bg.betType === "ワイド" ? "on" : "") + '">ワイド</button>' +
           '<button type="button" data-gtype="馬連" class="' + (bg.betType === "馬連" ? "on" : "") + '">馬連</button>' +
-          '</span>' + wideBuyBadge(race) +
+          '</span>' +
           '<span class="dim small">軸 ◎' + bg.axis.number + '.' + esc(bg.axis.name) + '</span></span>' +
-          '<button class="small" data-act="pair_odds">📡 ワイド・馬連オッズ取得</button></div>' +
+          '<button class="small" data-act="pair_odds">連系オッズ取得</button></div>' +
           (wbJudge && wbJudge.status === "buy" ? '<div class="wb-sub">EV 1.00以上のワイドのみ均等買い推奨</div>' : '');
         bg.pairs.forEach((p) => {
           const a = Math.min(bg.axis.number, p.opp.number);
@@ -1292,32 +1261,45 @@ function renderIndexTab(){
               const evBadge = realEv >= 1.0
                 ? '<span class="badge badge-ev-plus">EV ' + realEv.toFixed(2) + ' 🔥</span>'
                 : '<span class="dim">EV ' + realEv.toFixed(2) + '</span>';
-              oddsHtml = '<span>実オッズ: <b>' + lo.toFixed(1) + '〜' + hi.toFixed(1) + '倍</b></span>' + evBadge +
-                '<span class="dim small">(理論' + (p.prob * 100).toFixed(1) + '%)</span>';
+              oddsHtml = '<span><b>' + lo.toFixed(1) + '〜' + hi.toFixed(1) + '倍</b></span>' + evBadge;
             }else if(!bg.isWide && typeof rawOdds === "number"){
               const realEv = p.prob * rawOdds;
               const evBadge = realEv >= 1.0
                 ? '<span class="badge badge-ev-plus">EV ' + realEv.toFixed(2) + ' 🔥</span>'
                 : '<span class="dim">EV ' + realEv.toFixed(2) + '</span>';
-              oddsHtml = '<span>実オッズ: <b>' + rawOdds.toFixed(1) + '倍</b></span>' + evBadge +
-                '<span class="dim small">(理論' + (p.prob * 100).toFixed(1) + '%)</span>';
+              oddsHtml = '<span><b>' + rawOdds.toFixed(1) + '倍</b></span>' + evBadge;
             }
           }
           if(!oddsHtml){
-            oddsHtml = '<span class="dim">理論的中率: <b>' + (p.prob * 100).toFixed(1) + '%</b></span>' +
-              '<span>買い目安: <b class="gold-text">' + p.borderOdds.toFixed(1) + '倍〜</b></span>';
+            oddsHtml = '<span class="dim">理論 ' + (p.prob * 100).toFixed(1) + '%</span>' +
+              '<span>目安 <b class="gold-text">' + p.borderOdds.toFixed(1) + '倍〜</b></span>';
           }
           head += '<div class="bet-guide-row">' +
             '<span><b>◎' + bg.axis.number + ' - ' + p.opp.number + '</b>（' + esc(p.opp.name) + '）' +
             (p.hit ? ' <span class="badge badge-hit">🎯的中</span>' : '') + '</span>' +
             oddsHtml + '</div>';
         });
-        head += '<div class="bet-guide-foot">' +
-          '<span class="bet-guide-note">※単勝AI勝率からの理論値（実オッズが買い目安以上なら期待値プラス）</span>' +
-          (po && po.fetched_at ? '<span class="bet-guide-note">連系オッズ: ' + esc(fmtTime(po.fetched_at)) + '</span>' : '') +
-          '</div></div>';
+        head += '</div>';
       }
     }
+  }
+
+  // Subtle 11px right-aligned meta line
+  const footMeta = [];
+  if(surfLabel) footMeta.push(surfLabel + (race.bias_reflected ? "バイアス反映済" : "バイアス未反映"));
+  if(race.odds_fetched_at) footMeta.push("オッズ:" + fmtTime(race.odds_fetched_at));
+  if(footMeta.length){
+    head += '<div class="race-foot-meta">' + esc(footMeta.join(" / ")) + '</div>';
+  }
+
+  if(horses.length){
+    const idxColLabel = indexMode === "pace" ? "展開指数" : "標準指数";
+    head += '<div class="horse-list-head">' +
+      '<span>馬番 / 馬名</span>' +
+      '<span class="hcol-c">' + idxColLabel + '</span>' +
+      '<span class="hcol-r">単勝オッズ</span>' +
+      '<span class="hcol-c">TS / JS</span>' +
+      '</div>';
   }
 
   card.innerHTML = head;
@@ -1342,7 +1324,7 @@ function renderIndexTab(){
         }catch(e){
           showToast("連系オッズ取得中に通信エラーが発生しました", true);
           b.disabled = false;
-          b.textContent = "📡 ワイド・馬連オッズ取得";
+          b.textContent = "連系オッズ取得";
         }
         return;
       }
@@ -1360,55 +1342,83 @@ function renderIndexTab(){
     card.appendChild(d);
   }
 
+  // Identify top-3 horse numbers in current mode for subtle highlight
+  const top3Nums = new Set(
+    horses
+      .filter((h) => (indexMode === "pace" ? h.pace_index != null : h.index != null))
+      .sort((a, b) => (indexMode === "pace" ? b.pace_index - a.pace_index : b.index - a.index))
+      .slice(0, 3)
+      .map((h) => h.number)
+  );
+
+  const fmtSignCell = (lbl, rank, val, reason) => {
+    if(!rank) return '<span class="sign-cell sign-na"><span class="sign-lbl">' + lbl + '</span> —</span>';
+    return '<span class="sign-cell sign-' + esc(rank) + '" title="' + esc(reason || (lbl === "TS" ? "コース相関" : "騎手条件")) + '">' +
+      '<span class="sign-lbl">' + lbl + '</span>' + esc(rank) + ' ' + Number(val).toFixed(2) + '</span>';
+  };
+
   sortHorses(horses).forEach((h) => {
     const row = document.createElement("div");
     row.className = "horse";
-    const oddsTxt = race.odds_announced && h.odds != null
-      ? esc(h.odds) + "倍(" + (h.popularity || "—") + "人気)"
-      : '<span class="gold-text">未発表</span>';
-    const evTxt = h.ev != null
-      ? '<span class="' + (h.ev >= 1 ? "ev-high" : "") + '">EV ' + h.ev.toFixed(2) + "</span>"
-      : "EV —";
-    const idxTxt = indexMode === "pace"
-      ? (h.pace_index != null ? '<span class="purple-text">展開 ' + Number(h.pace_index).toFixed(1) + '</span>' : "展開 —")
-      : (h.index != null ? "指数 " + h.index.toFixed(1) + " / AI " + (h.ai_win_rate * 100).toFixed(1) + "%" : "指数 —");
-    let line1 = '<div class="horse-line1">' + umabanBadge(h.frame, h.number) +
-      '<span class="horse-name">' + esc(h.name) + "</span>" + finishBadge(h.result_finish);
-    if(indexMode === "pace"){
-      (h.pace_tags || []).forEach((tg) => {
-        const cls = tg === "展開利" ? "badge-pace-pos" : (tg === "上がり上位" ? "badge-pace-l3" : "badge-pace-neg");
-        line1 += '<span class="badge ' + cls + '">' + esc(tg) + '</span>';
+
+    // Critical tags only
+    let tagsHtml = finishBadge(h.result_finish);
+    if(h.sign_danger) tagsHtml += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
+    if(h.js_turf_s) tagsHtml += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS">🎯芝JS</span>';
+    if(h.bomb_hole) tagsHtml += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
+    if(h.is_tight_turn) tagsHtml += '<span class="badge badge-tight-turn" title="前走から14日以内（連闘・中1週）">連闘</span>';
+    if(indexMode === "standard"){
+      if(h.hole) tagsHtml += '<span class="badge badge-hole">🔥穴</span>';
+      if(h.dangerous) tagsHtml += '<span class="badge badge-danger" title="指数は低めだが上位人気">👀人気</span>';
+    }
+
+    // Quiet sub-info line (jockey, weight, and subtle text notes in pace mode)
+    const subParts = [];
+    const jkWt = [h.jockey || "", h.weight ? h.weight + "kg" : ""].filter(Boolean).join(" ");
+    if(jkWt) subParts.push('<span>' + esc(jkWt) + '</span>');
+    if(indexMode === "pace" && h.pace_tags && h.pace_tags.length){
+      h.pace_tags.forEach((tg) => {
+        const negCls = tg === "芝ダ替" ? " neg" : "";
+        subParts.push('<span class="h-note-tag' + negCls + '">' + esc(tg) + '</span>');
       });
+    }
+
+    // Main index block
+    const isTop3 = top3Nums.has(h.number);
+    const top3Cls = isTop3 ? (indexMode === "pace" ? " top3-pace" : " top3") : "";
+    let idxBlock = "";
+    if(indexMode === "pace"){
+      idxBlock = '<div class="h-idx"><span class="h-idx-val' + top3Cls + '">' +
+        (h.pace_index != null ? Number(h.pace_index).toFixed(1) : "—") + '</span></div>';
     }else{
-      if(h.dangerous) line1 += '<span class="badge badge-danger" title="指数は低めだが上位人気。調教・素質・昇級の勢い等を要確認">👀人気</span>';
-      if(h.hole) line1 += '<span class="badge badge-hole">🔥穴</span>';
-      line1 += (h.edge_grade ? gradeBadge(h.edge_grade, "edge") : "");
+      idxBlock = '<div class="h-idx"><span class="h-idx-val' + top3Cls + '">' +
+        (h.index != null ? Number(h.index).toFixed(1) : "—") + '</span>' +
+        (h.ai_win_rate != null ? '<div class="h-idx-sub">AI ' + (h.ai_win_rate * 100).toFixed(1) + '%</div>' : '') +
+        '</div>';
     }
-    if(h.bomb_hole){
-      line1 += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
-    }
-    if(h.sign_danger){
-      line1 += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
-    }
-    if(h.js_turf_s){
-      line1 += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS（2026通年単回123.9%）">🎯芝JS特注</span>';
-    }
-    if(h.is_tight_turn){
-      line1 += '<span class="badge badge-tight-turn" title="前走から14日以内（連闘・中1週）">連闘/中1週</span>';
-    }
-    line1 += '<span class="dim small">' + esc(h.jockey || "") +
-      (h.weight ? " " + h.weight + "kg" : "") +
-      (h.sex_age ? " " + esc(h.sex_age) : "") + "</span></div>";
-    const tsBadge = h.ts_rank
-      ? '<span>TS <span class="badge badge-sign-' + esc(h.ts_rank) + '" title="' + esc(h.ts_reason || "コース相関") + '">' + esc(h.ts_rank) + ' ×' + Number(h.ts_val).toFixed(2) + '</span></span>'
+
+    // Odds block
+    const oddsMain = (race.odds_announced && h.odds != null)
+      ? '<span>' + esc(h.odds) + '倍 <span class="h-odds-pop">(' + (h.popularity || "—") + '人)</span></span>'
+      : '<span class="dim">未発表</span>';
+    const evSub = (indexMode === "standard" && h.ev != null)
+      ? '<div class="h-ev-sub ' + (h.ev >= 1 ? 'ev-high' : '') + '">EV ' + h.ev.toFixed(2) + '</div>'
       : '';
-    const jsBadge = h.js_rank
-      ? '<span>JS <span class="badge badge-sign-' + esc(h.js_rank) + '" title="' + esc(h.js_reason || "騎手条件") + '">' + esc(h.js_rank) + ' ×' + Number(h.js_val).toFixed(2) + '</span></span>'
-      : '';
-    let line2 = '<div class="horse-line2"><span>' + idxTxt + "</span><span>" + oddsTxt +
-      "</span><span>" + evTxt + "</span>" + tsBadge + jsBadge + "<span>コース " +
-      (h.course ? gradeBadge(h.course.grade, "course") + " ×" + h.course.score : '<span class="badge badge-na">—</span>') +
-      "</span></div>";
+    const oddsBlock = '<div class="h-odds">' + oddsMain + evSub + '</div>';
+
+    // Fixed-width TS / JS block
+    const signsBlock = '<div class="h-signs">' +
+      fmtSignCell("TS", h.ts_rank, h.ts_val, h.ts_reason) +
+      fmtSignCell("JS", h.js_rank, h.js_val, h.js_reason) +
+      '</div>';
+
+    const gridHtml = '<div class="horse-grid">' +
+      '<div class="h-left">' + umabanBadge(h.frame, h.number) +
+      '<div class="h-info"><div class="h-name-row"><span class="horse-name">' + esc(h.name) + '</span>' + tagsHtml + '</div>' +
+      (subParts.length ? '<div class="h-sub">' + subParts.join("") + '</div>' : '') +
+      '</div></div>' +
+      idxBlock + oddsBlock + signsBlock + '</div>';
+
     let past = "";
     if(h.past_runs && h.past_runs.length){
       past = '<div class="past"><table><tr><th>日付</th><th>場</th><th>距離</th><th>着順</th><th>頭数</th><th>人気</th><th>着差</th></tr>';
@@ -1420,14 +1430,11 @@ function renderIndexTab(){
           (pr.popularity != null ? pr.popularity + "人気" : "—") + "</td><td>" +
           (pr.margin_sec != null ? pr.margin_sec.toFixed(2) + "秒" : "—") + "</td></tr>";
       });
-      past += "</table>";
-      if(h.course && h.course.evidence) past += '<div class="small">コース適性：' + esc(h.course.evidence) + "</div>";
-      past += '<div class="small">base(' + (h.prior ?? "—") + ') / recovery+pace(' + (h.opp ?? "—") + ') / bias(' + (h.bias_value ?? 50) + ')</div></div>';
+      past += "</table></div>";
     }else{
       past = '<div class="past">過去走データなし</div>';
     }
-    row.innerHTML = line1 + line2 + past;
-    row.style.cursor = "pointer";
+    row.innerHTML = gridHtml + past;
     row.addEventListener("click", (ev) => {
       if(ev.target.tagName === "BUTTON") return;
       const p = row.querySelector(".past");
@@ -1584,6 +1591,12 @@ document.querySelectorAll("#modeToggle button").forEach((b) => {
     if(indexMode === "pace") sortMode = "index";
     renderIndexTab();
   });
+});
+
+$("btnHelp").addEventListener("click", () => $("helpModal").classList.add("on"));
+$("btnHelpClose").addEventListener("click", () => $("helpModal").classList.remove("on"));
+$("helpModal").addEventListener("click", (ev) => {
+  if(ev.target === $("helpModal")) $("helpModal").classList.remove("on");
 });
 
 refreshState();
