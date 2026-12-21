@@ -183,7 +183,8 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .spice-card:hover{border-color:#fb7185}
 .spice-sec{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0}
 .spice-sec h3{margin:0 0 6px;font-size:13.5px;color:#fda4af}
-.badge-tight-turn{background:transparent;color:#8b92a5;border:1px solid rgba(255,255,255,.14);font-weight:600}
+.badge-kill{background:rgba(148,163,184,.08);color:#94a3b8;border:1px solid rgba(148,163,184,.24);font-weight:500;font-size:10px;padding:0 4px}
+.promo-note{font-size:10.5px;color:#94a3b8;font-weight:500;margin-left:4px}
 .badge-pb-S{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none;font-weight:800}
 .badge-pb-A{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
 .pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:0 5px}
@@ -398,8 +399,9 @@ body.static-mode #btnTestJbis{display:none!important}
       <li><b>📊 総合能力指数</b>：オッズ非依存の地力指標（純粋フロア・先行力・騎手基礎力・同芝ダ上がり順位・TS・年齢・同級以上好走歴から算出、芝ダ替わり・連闘・7歳以上を減点）。市場人気とのギャップ確認に活用します。</li>
       <li><b>⚡ 展開ミスマッチ指数</b>：先行馬比率からレースのペース（スロー／ハイ／標準）を判定し、展開利＋純粋フロア＋相対上がり順位を偏差値化。</li>
       <li><b>🔄 逆張り巻き返し指数</b>：市場の前走着順への過剰反応を突く指標（純粋フロア・騎手強化・JS・人気裏切り・前走不利を加点、フロック好走・連闘・7歳以上を減点）。</li>
-      <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点）。</li>
-      <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み）。<code>⚠️危険</code>：1〜3人気（または5倍以下）で TS=E（芝は JS=E も含む）に該当する信頼度低下馬。<code>連闘</code>（14日以内）・<code>7歳+</code> は消し・割引目安です。</li>
+      <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点）。軸が <code>TS=E</code>・<code>7歳+</code>・<code>芝14日以内</code> の場合は自動見送り、相手の芝14日以内は自動繰上げされます。</li>
+      <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み）。<code>⚠️危険</code>：1〜3人気（または5倍以下）で TS=E（芝は JS=E も含む）に該当する信頼度低下馬。</li>
+      <li><b>消し警告タグ</b>：<code>7歳+</code>（7歳以上）／<code>連闘</code>（9日以内）／<code>中1週</code>（芝10〜14日）／<code>ダ混合牝</code>（ダート牡馬混合の牝馬）／<code>芝⇄ダ</code>（芝ダ替わり）／<code>斤増+3</code>（前走比+3kg以上）。</li>
       <li><b>🎯芝長JS穴</b>：芝1800m超で7番人気以下かつJS1位(S)の単勝大穴スパイス枠（小額推奨）。</li>
     </ul>
   </div>
@@ -707,7 +709,7 @@ function renderPicksTab(){
       (v.races || []).forEach((r) => {
         const pb = r.pace_battle || null;
         const bb = r.bounce_battle || null;
-        const hasPace = !!(pb && (pb.grade === "S" || pb.grade === "A"));
+        const hasPace = !!(pb && pb.grade === "S");
         const hasBounce = !!(bb && bb.grade === "S");
         if(!hasPace && !hasBounce) return;
         if(hasPace) paceCnt++;
@@ -796,8 +798,11 @@ function renderPicksTab(){
       regBadge + '</div>';
 
     const ax = useBounce ? it.b1 : it.p1;
-    const o2 = useBounce ? it.b2 : it.p2;
-    const o3 = useBounce ? it.b3 : it.p3;
+    const activeBattle = useBounce ? it.bb : it.pb;
+    const byNum = new Map((r.horses || []).map((h) => [h.number, h]));
+    const oppList = (activeBattle && activeBattle.opp_numbers && activeBattle.opp_numbers.length)
+      ? activeBattle.opp_numbers.map((n) => byNum.get(n)).filter(Boolean)
+      : (useBounce ? [it.b2, it.b3].filter(Boolean) : [it.p2, it.p3].filter(Boolean));
     const axScore = useBounce ? (ax ? ax.bounce_index : null) : (ax ? ax.pace_index : null);
     const axLbl = useBounce ? '<span style="color:#7dd3fc;font-weight:700">🔄 逆張り1位</span>' : '<span class="purple-text">⚡ 展開1位</span>';
 
@@ -815,12 +820,11 @@ function renderPicksTab(){
         jsHtml + '</div>';
     }
 
-    if(ax && o2){
-      const opps = o3 ? [o2, o3] : [o2];
+    if(ax && oppList.length){
       const po = r.pair_odds || null;
       const wMap = po && po.wide ? po.wide : null;
       html += '<div class="pace-wide-pairs" style="margin-top:6px">';
-      opps.forEach((opp) => {
+      oppList.forEach((opp) => {
         const pkey = Math.min(ax.number, opp.number) + "-" + Math.max(ax.number, opp.number);
         const raw = wMap ? wMap[pkey] : null;
         const fa = ax.result_finish, fb = opp.result_finish;
@@ -832,6 +836,9 @@ function renderPicksTab(){
           '<span class="small">' + esc(ax.name) + ' － ' + esc(opp.name) + '</span>' +
           oddsTxt + (hit ? '<span class="badge badge-hit">🎯的中</span>' : '') + '</span>';
       });
+      if(activeBattle && activeBattle.opp_promoted){
+        html += '<span class="promo-note">※連闘馬を繰上済</span>';
+      }
       html += '</div>';
     }
 
@@ -1099,7 +1106,7 @@ function renderIndexTab(){
   if(qf){
     let battleCount = 0;
     day.venues.forEach((v) => (v.races || []).forEach((r) => {
-      const hasP = !!(r.pace_battle && (r.pace_battle.grade === "S" || r.pace_battle.grade === "A"));
+      const hasP = !!(r.pace_battle && r.pace_battle.grade === "S");
       const hasB = !!(r.bounce_battle && r.bounce_battle.grade === "S");
       if(hasP || hasB) battleCount++;
     }));
@@ -1122,7 +1129,7 @@ function renderIndexTab(){
     const fetched = r.horses && r.horses.length > 0;
     const pb = r.pace_battle || null;
     const bb = r.bounce_battle || null;
-    const hasP = !!(pb && (pb.grade === "S" || pb.grade === "A"));
+    const hasP = !!(pb && pb.grade === "S");
     const hasB = !!(bb && bb.grade === "S");
     let oneMark = "";
     if(hasP && hasB){
@@ -1166,10 +1173,10 @@ function renderIndexTab(){
   const titleCond = [race.title || "", race.surface ? (race.surface + (race.distance || "") + "m") : ""].filter(Boolean).join(" ");
   const pbR = race.pace_battle || null;
   const bbR = race.bounce_battle || null;
-  const hasPbR = !!(pbR && (pbR.grade === "S" || pbR.grade === "A"));
+  const hasPbR = !!(pbR && pbR.grade === "S");
   const hasBbR = !!(bbR && bbR.grade === "S");
   let battleHeadHtml = "";
-  if(hasPbR) battleHeadHtml += '<span class="badge badge-pb-' + esc(pbR.grade) + '">' + esc(pbR.label) + '</span>';
+  if(hasPbR) battleHeadHtml += '<span class="badge badge-pb-S">' + esc(pbR.label) + '</span>';
   if(hasBbR) battleHeadHtml += '<span class="badge badge-bb-S">' + esc(bbR.label) + '</span>';
 
   let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
@@ -1182,11 +1189,12 @@ function renderIndexTab(){
     '<button class="small" data-act="odds">オッズ更新</button></div></div>';
 
   // Row 2: Battle-only wide strip in pace/bounce modes (none in standard ability mode)
-  const renderWidePairsStrip = (titleTxt, extraBadge, ax, opps) => {
+  const renderWidePairsStrip = (titleTxt, extraBadge, ax, opps, promoted) => {
     const po = race.pair_odds || null;
     const wMap = po && po.wide ? po.wide : null;
+    const promoHtml = promoted ? '<span class="promo-note">※連闘馬を繰上済</span>' : '';
     let s = '<div class="pace-wide-box"><div class="pace-wide-head">' +
-      '<span class="pace-wide-title">' + titleTxt + extraBadge + '</span>' +
+      '<span class="pace-wide-title">' + titleTxt + extraBadge + promoHtml + '</span>' +
       '<button class="small" data-act="pair_odds">連系オッズ取得</button></div>' +
       '<div class="pace-wide-pairs">';
     opps.forEach((opp) => {
@@ -1203,6 +1211,7 @@ function renderIndexTab(){
     return s + '</div></div>';
   };
 
+  const horseByNum = new Map(horses.map((h) => [h.number, h]));
   if(horses.length && race.reliability !== "none"){
     if(indexMode === "pace"){
       const reg = race.pace_regime || "";
@@ -1210,8 +1219,11 @@ function renderIndexTab(){
       const regBadge = reg ? '<span class="badge ' + regCls + '">' + esc(reg) + '</span>' : "";
       if(hasPbR){
         const pSorted = horses.filter((h) => h.pace_index != null).sort((a, b) => b.pace_index - a.pace_index);
-        if(pSorted.length >= 2){
-          head += renderWidePairsStrip("展開ワイド（1位→2,3位）", regBadge, pSorted[0], pSorted.slice(1, 3));
+        const opps = (pbR.opp_numbers && pbR.opp_numbers.length)
+          ? pbR.opp_numbers.map((n) => horseByNum.get(n)).filter(Boolean)
+          : pSorted.slice(1, 3);
+        if(pSorted.length >= 2 && opps.length){
+          head += renderWidePairsStrip("展開ワイド（1位→2,3位）", regBadge, pSorted[0], opps, !!pbR.opp_promoted);
         }
       }else{
         head += '<div style="margin-top:4px;font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:6px">' +
@@ -1220,8 +1232,11 @@ function renderIndexTab(){
     }else if(indexMode === "bounce"){
       if(hasBbR){
         const bSorted = horses.filter((h) => h.bounce_index != null).sort((a, b) => b.bounce_index - a.bounce_index);
-        if(bSorted.length >= 2){
-          head += renderWidePairsStrip("逆張りワイド（1位→2,3位）", "", bSorted[0], bSorted.slice(1, 3));
+        const opps = (bbR.opp_numbers && bbR.opp_numbers.length)
+          ? bbR.opp_numbers.map((n) => horseByNum.get(n)).filter(Boolean)
+          : bSorted.slice(1, 3);
+        if(bSorted.length >= 2 && opps.length){
+          head += renderWidePairsStrip("逆張りワイド（1位→2,3位）", "", bSorted[0], opps, !!bbR.opp_promoted);
         }
       }else{
         head += '<div style="margin-top:4px;font-size:11.5px;color:var(--dim)">見送り（逆張り勝負対象外）</div>';
@@ -1320,13 +1335,22 @@ function renderIndexTab(){
       tagsHtml += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS">🎯芝JS</span>';
     }
     if(h.bomb_hole) tagsHtml += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
-    if(h.is_tight_turn) tagsHtml += '<span class="badge badge-tight-turn" title="前走から14日以内（連闘・中1週）">連闘</span>';
-    if(h.is_old) tagsHtml += '<span class="badge badge-tight-turn" title="7歳以上">7歳+</span>';
     if(indexMode === "bounce" && h.bounce_tags && h.bounce_tags.length){
       h.bounce_tags.forEach((tg) => {
         tagsHtml += '<span class="badge badge-bounce-tag">' + esc(tg) + '</span>';
       });
     }
+    const killTips = {
+      "7歳+": "7歳以上（年齢割引・消し目安）",
+      "連闘": "前走から9日以内（連闘）",
+      "中1週": "芝で前走から10〜14日（中1週）",
+      "ダ混合牝": "ダート牡馬混合戦の牝馬",
+      "芝⇄ダ": "前走から芝⇔ダート替わり",
+      "斤増+3": "前走から斤量+3.0kg以上増加",
+    };
+    (h.kill_tags || []).forEach((kt) => {
+      tagsHtml += '<span class="badge badge-kill" title="' + esc(killTips[kt] || kt) + '">' + esc(kt) + '</span>';
+    });
 
     // Quiet sub-info line (jockey, weight, and subtle text notes in pace mode)
     const subParts = [];
