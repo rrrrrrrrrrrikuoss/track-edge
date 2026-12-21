@@ -159,6 +159,17 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .badge-regime-high{background:rgba(249,115,22,.2);color:#fdba74;border:1px solid #f97316}
 .badge-regime-std{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
 .badge-bomb{background:rgba(234,88,12,.16);color:#fdba74;border:1px solid rgba(234,88,12,.5)}
+.badge-sign-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.badge-sign-S{background:rgba(244,63,94,.22);color:#fda4af;border:1px solid #f43f5e}
+.badge-sign-A{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid #3b82f6}
+.badge-sign-B{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.badge-sign-C{background:transparent;color:var(--dim);border:1px solid var(--border)}
+.badge-sign-E{background:transparent;color:var(--dim);border:1px dashed #6b7280}
+.sign-summary{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;font-size:11.5px;color:var(--dim)}
+.sign-summary b{color:var(--text)}
+.sign-summary .ss-s{color:#fda4af}
+.sign-summary .ss-a{color:#93c5fd}
+.sign-summary .ss-d{color:#fca5a5}
 .pace-guide{border-color:rgba(167,139,250,.45);background:rgba(124,58,237,.08)}
 .pace-guide .bet-guide-head{color:#c4b5fd}
 .pill{border:1px solid var(--border);border-radius:999px;padding:2px 9px;min-height:25px;
@@ -970,6 +981,10 @@ function sortHorses(horses){
     arr.sort((a, b) => (a.popularity == null ? 1 : b.popularity == null ? -1 : a.popularity - b.popularity));
   }else if(sortMode === "course"){
     arr.sort((a, b) => ((b.course && b.course.score) || 0) - ((a.course && a.course.score) || 0));
+  }else if(sortMode === "ts"){
+    arr.sort((a, b) => (b.ts_val == null ? -1 : a.ts_val == null ? 1 : b.ts_val - a.ts_val));
+  }else if(sortMode === "js"){
+    arr.sort((a, b) => (b.js_val == null ? -1 : a.js_val == null ? 1 : b.js_val - a.js_val));
   }else{
     arr.sort((a, b) => a.number - b.number);
   }
@@ -1084,7 +1099,7 @@ function renderIndexTab(){
     rc.appendChild(b);
   });
 
-  const pills = [["number","馬番順"],["index","指数順"],["ev","EV順"],["popularity","人気順"],["course","コース適性順"]];
+  const pills = [["number","馬番順"],["index","指数順"],["ev","EV順"],["popularity","人気順"],["course","コース適性順"],["ts","TS順"],["js","JS順"]];
   const sp = $("sortPills");
   sp.innerHTML = "";
   pills.forEach(([mode, label]) => {
@@ -1124,6 +1139,19 @@ function renderIndexTab(){
     '<button class="small" data-act="odds">オッズ更新</button></div></div>';
 
   head += '<div class="race-meta">' + esc(metaParts.join(" / ")) + '</div>';
+
+  if(horses.length && horses.some((h) => h.ts_rank || h.js_rank)){
+    const tsS = horses.filter((h) => h.ts_rank === "S").length;
+    const tsA = horses.filter((h) => h.ts_rank === "A").length;
+    const jsS = horses.filter((h) => h.js_rank === "S").length;
+    const jsA = horses.filter((h) => h.js_rank === "A").length;
+    const sdCnt = horses.filter((h) => h.sign_danger).length;
+    head += '<div class="sign-summary">' +
+      '<span>TS: <b class="ss-s">S×' + tsS + '</b> / <b class="ss-a">A×' + tsA + '</b></span>' +
+      '<span>JS: <b class="ss-s">S×' + jsS + '</b> / <b class="ss-a">A×' + jsA + '</b></span>' +
+      '<span>⚠️危険人気: <b class="' + (sdCnt > 0 ? 'ss-d' : '') + '">' + sdCnt + '頭</b></span>' +
+      '</div>';
+  }
 
   // 5. 1-line conclusion bar & bet guide (hidden for reliability === "none")
   if(horses.length && race.reliability !== "none"){
@@ -1307,11 +1335,20 @@ function renderIndexTab(){
     if(h.bomb_hole){
       line1 += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
     }
+    if(h.sign_danger){
+      line1 += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
+    }
     line1 += '<span class="dim small">' + esc(h.jockey || "") +
       (h.weight ? " " + h.weight + "kg" : "") +
       (h.sex_age ? " " + esc(h.sex_age) : "") + "</span></div>";
+    const tsBadge = h.ts_rank
+      ? '<span>TS <span class="badge badge-sign-' + esc(h.ts_rank) + '" title="' + esc(h.ts_reason || "コース相関") + '">' + esc(h.ts_rank) + ' ×' + Number(h.ts_val).toFixed(2) + '</span></span>'
+      : '';
+    const jsBadge = h.js_rank
+      ? '<span>JS <span class="badge badge-sign-' + esc(h.js_rank) + '" title="' + esc(h.js_reason || "騎手条件") + '">' + esc(h.js_rank) + ' ×' + Number(h.js_val).toFixed(2) + '</span></span>'
+      : '';
     let line2 = '<div class="horse-line2"><span>' + idxTxt + "</span><span>" + oddsTxt +
-      "</span><span>" + evTxt + "</span><span>コース " +
+      "</span><span>" + evTxt + "</span>" + tsBadge + jsBadge + "<span>コース " +
       (h.course ? gradeBadge(h.course.grade, "course") + " ×" + h.course.score : '<span class="badge badge-na">—</span>') +
       "</span></div>";
     let past = "";
