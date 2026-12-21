@@ -185,6 +185,11 @@ main{max-width:960px;margin:0 auto;padding:6px 10px 0}
 .spice-sec h3{margin:0 0 6px;font-size:13.5px;color:#fda4af}
 .badge-kill{background:rgba(148,163,184,.08);color:#94a3b8;border:1px solid rgba(148,163,184,.24);font-weight:500;font-size:10px;padding:0 4px}
 .promo-note{font-size:10.5px;color:#94a3b8;font-weight:500;margin-left:4px}
+.badge-going-good{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.25);font-weight:600}
+.badge-going-yaya{background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);font-weight:700}
+.badge-going-heavy{background:rgba(14,165,233,.24);color:#bae6fd;border:1px solid #38bdf8;font-weight:800}
+.badge-wet-boost{background:rgba(14,165,233,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);font-weight:700}
+.heavy-block-msg{margin-top:5px;font-size:11.5px;color:#fcd34d;display:flex;align-items:center;gap:5px}
 .badge-pb-S{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none;font-weight:800}
 .badge-pb-A{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
 .pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:0 5px}
@@ -399,9 +404,9 @@ body.static-mode #btnTestJbis{display:none!important}
       <li><b>📊 総合能力指数</b>：オッズ非依存の地力指標（純粋フロア・先行力・騎手基礎力・同芝ダ上がり順位・TS・年齢・同級以上好走歴から算出、芝ダ替わり・連闘・7歳以上を減点）。市場人気とのギャップ確認に活用します。</li>
       <li><b>⚡ 展開ミスマッチ指数</b>：先行馬比率からレースのペース（スロー／ハイ／標準）を判定し、展開利＋純粋フロア＋相対上がり順位を偏差値化。</li>
       <li><b>🔄 逆張り巻き返し指数</b>：市場の前走着順への過剰反応を突く指標（純粋フロア・騎手強化・JS・人気裏切り・前走不利を加点、フロック好走・連闘・7歳以上を減点）。</li>
-      <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点）。軸が <code>TS=E</code>・<code>7歳+</code>・<code>芝14日以内</code> の場合は自動見送り、相手の芝14日以内は自動繰上げされます。</li>
+      <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点／稍重〜不良時は <code>☔道悪好機</code> で期待値上昇）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点／芝の重・不良時は自動見送り）。軸が <code>TS=E</code>・<code>7歳+</code>・<code>芝14日以内</code> の場合は自動見送り、相手の芝14日以内は自動繰上げされます。</li>
       <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み）。<code>⚠️危険</code>：1〜3人気（または5倍以下）で TS=E（芝は JS=E も含む）に該当する信頼度低下馬。</li>
-      <li><b>消し警告タグ</b>：<code>7歳+</code>（7歳以上）／<code>連闘</code>（9日以内）／<code>中1週</code>（芝10〜14日）／<code>ダ混合牝</code>（ダート牡馬混合の牝馬）／<code>芝⇄ダ</code>（芝ダ替わり）／<code>斤増+3</code>（前走比+3kg以上）。</li>
+      <li><b>消し警告タグ</b>：<code>7歳+</code>（7歳以上）／<code>連闘</code>（9日以内）／<code>中1週</code>（芝10〜14日）／<code>ダ混合牝</code>（ダート牡馬混合の牝馬）／<code>芝⇄ダ</code>（芝ダ替わり）／<code>斤増+3</code>（前走比+3kg以上）／<code>重外枠</code>（芝の重・不良時の外枠・馬番比率67%超）。</li>
       <li><b>🎯芝長JS穴</b>：芝1800m超で7番人気以下かつJS1位(S)の単勝大穴スパイス枠（小額推奨）。</li>
     </ul>
   </div>
@@ -782,9 +787,12 @@ function renderPicksTab(){
     if(it.hasPace && it.hasBounce){
       badgeHtml = '<span class="badge badge-wb-both">🔥🔄W勝負</span>';
     }else if(it.hasPace){
-      badgeHtml = '<span class="badge badge-pb-' + esc(it.pb.grade) + '">' + esc(it.pb.label) + '</span>';
+      badgeHtml = '<span class="badge badge-pb-S">' + esc(it.pb.label) + '</span>';
     }else{
       badgeHtml = '<span class="badge badge-bb-S">' + esc(it.bb.label) + '</span>';
+    }
+    if(it.hasPace && it.pb && it.pb.wet_turf_boost){
+      badgeHtml += '<span class="badge badge-wet-boost" title="芝・稍重〜不良で期待値上昇">☔道悪好機</span>';
     }
 
     const reg = r.pace_regime || "";
@@ -1176,13 +1184,22 @@ function renderIndexTab(){
   const hasPbR = !!(pbR && pbR.grade === "S");
   const hasBbR = !!(bbR && bbR.grade === "S");
   let battleHeadHtml = "";
-  if(hasPbR) battleHeadHtml += '<span class="badge badge-pb-S">' + esc(pbR.label) + '</span>';
+  if(hasPbR){
+    battleHeadHtml += '<span class="badge badge-pb-S">' + esc(pbR.label) + '</span>';
+    if(pbR.wet_turf_boost) battleHeadHtml += '<span class="badge badge-wet-boost" title="芝・稍重〜不良で期待値上昇">☔道悪好機</span>';
+  }
   if(hasBbR) battleHeadHtml += '<span class="badge badge-bb-S">' + esc(bbR.label) + '</span>';
+
+  const gStr = race.going || "";
+  const goingBadgeHtml = gStr
+    ? '<span class="badge ' + (gStr === "良" ? "badge-going-good" : (gStr === "稍重" ? "badge-going-yaya" : "badge-going-heavy")) + '">' + esc(gStr) + '</span>'
+    : "";
 
   let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
     (race.start_time ? " " + esc(race.start_time) : "") +
     battleHeadHtml +
     (titleCond ? '<span class="race-title-inline">' + esc(titleCond) + '</span>' : "") +
+    goingBadgeHtml +
     '</h2>' +
     '<div class="race-acts">' +
     (horses.length ? "" : '<button class="small" data-act="card">出馬表取得</button>') +
@@ -1238,6 +1255,8 @@ function renderIndexTab(){
         if(bSorted.length >= 2 && opps.length){
           head += renderWidePairsStrip("逆張りワイド（1位→2,3位）", "", bSorted[0], opps, !!bbR.opp_promoted);
         }
+      }else if(bbR && bbR.heavy_turf_blocked){
+        head += '<div class="heavy-block-msg">⚠️ ' + esc(bbR.block_reason || "芝重・不良のため見送り") + '</div>';
       }else{
         head += '<div style="margin-top:4px;font-size:11.5px;color:var(--dim)">見送り（逆張り勝負対象外）</div>';
       }
@@ -1347,6 +1366,7 @@ function renderIndexTab(){
       "ダ混合牝": "ダート牡馬混合戦の牝馬",
       "芝⇄ダ": "前走から芝⇔ダート替わり",
       "斤増+3": "前走から斤量+3.0kg以上増加",
+      "重外枠": "芝・重不良の外枠（統計的に不利）",
     };
     (h.kill_tags || []).forEach((kt) => {
       tagsHtml += '<span class="badge badge-kill" title="' + esc(killTips[kt] || kt) + '">' + esc(kt) + '</span>';
