@@ -399,7 +399,7 @@ body.static-mode #btnTestJbis{display:none!important}
       <li><b>⚡ 展開ミスマッチ指数</b>：先行馬比率からレースのペース（スロー／ハイ／標準）を判定し、展開利＋純粋フロア＋相対上がり順位を偏差値化。</li>
       <li><b>🔄 逆張り巻き返し指数</b>：市場の前走着順への過剰反応を突く指標（純粋フロア・騎手強化・JS・人気裏切り・前走不利を加点、フロック好走・連闘・7歳以上を減点）。</li>
       <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点）。</li>
-      <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み、上位人気×<code>E</code>に<code>⚠️危険</code>）。<code>連闘</code>（14日以内）・<code>7歳+</code> は消し・割引目安です。</li>
+      <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み）。<code>⚠️危険</code>：1〜3人気（または5倍以下）で TS=E（芝は JS=E も含む）に該当する信頼度低下馬。<code>連闘</code>（14日以内）・<code>7歳+</code> は消し・割引目安です。</li>
       <li><b>🎯芝長JS穴</b>：芝1800m超で7番人気以下かつJS1位(S)の単勝大穴スパイス枠（小額推奨）。</li>
     </ul>
   </div>
@@ -1313,7 +1313,7 @@ function renderIndexTab(){
 
     // Critical tags only
     let tagsHtml = finishBadge(h.result_finish);
-    if(h.sign_danger) tagsHtml += '<span class="badge badge-sign-danger" title="上位人気かつTS/JSがE評価">⚠️危険</span>';
+    if(h.sign_danger) tagsHtml += '<span class="badge badge-sign-danger" title="1〜3人気（または5倍以下）でTS=E（芝はJS=Eも含む）">⚠️危険</span>';
     if(h.js_turf_long_hole){
       tagsHtml += '<span class="badge badge-js-long-hole" title="芝1800m超 × 7番人気以下 × JS1位(S)（単勝スパイス枠）">🎯芝長JS穴</span>';
     }else if(h.js_turf_s){
