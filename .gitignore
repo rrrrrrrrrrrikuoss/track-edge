@@ -1,0 +1,20 @@
+# Python / virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database (local PC operation #1)
+*.db
+*.db-shm
+*.db-wal
+
+# Large raw datasets, CSVs, archives & caches
+backtest_2026q4/
+*.csv
+*.zip
+
+# Local-only auxiliary outputs / legacy files
+exports/
+.streamlit/
+track_jockey_sign_3y_v2.json

@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRACK EDGE</title>
+<style>
+:root{
+  --bg:#0f1117; --surface:#171a23; --surface2:#1e222e;
+  --accent:#d4af37; --on-accent:#171300;
+  --text:#eef0f6; --dim:#8b92a5; --border:rgba(255,255,255,0.08);
+  --red:#ef4444; --blue:#38bdf8; --green:#34d399; --orange:#f97316; --purple:#c4b5fd;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:14px;line-height:1.45;padding-bottom:24px}
+button{min-height:28px;cursor:pointer;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);border-radius:7px;padding:3px 9px;font-size:12.5px}
+button:disabled{opacity:.5;cursor:wait}
+button.gold{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+button.small{min-height:24px;padding:2px 8px;font-size:11.5px}
+.icon-btn{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:12px;font-weight:700;
+  color:var(--dim);background:var(--surface);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.22)}
+
+/* Help modal */
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.68);
+  display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.on{display:flex}
+.modal-box{background:var(--surface);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  max-width:520px;width:100%;max-height:82vh;overflow-y:auto;padding:14px 16px;
+  box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.modal-head h3{margin:0;font-size:14px;color:var(--accent)}
+
+/* 1. Slim 1-line header */
+header{position:sticky;top:0;z-index:30;background:rgba(15,17,23,.95);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:5px 10px}
+.head-bar{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.head-left{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.logo{margin:0;font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--accent);white-space:nowrap}
+.date-nav{display:inline-flex;align-items:center;gap:4px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;padding:2px 4px}
+.date-nav button{min-height:24px;padding:0 6px;font-size:11px;border:none;background:transparent;color:var(--dim)}
+.date-nav button:hover{color:var(--accent)}
+.head-date{font-size:12px;font-weight:700;color:var(--text);padding:0 2px;white-space:nowrap}
+.head-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#btnRefreshAll,#btnFetchResults{min-height:28px;padding:3px 9px;font-size:12px;white-space:nowrap}
+.static-pill{display:none;font-size:11px;color:var(--dim);background:var(--surface);
+  border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap}
+body.static-mode .static-pill{display:inline-block}
+#progress{display:none;max-width:960px;margin:6px auto 0}
+#progress.on{display:block}
+.bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar > div{height:100%;background:var(--accent);width:0%;transition:width .3s}
+#progressText{font-size:11px;color:var(--dim);margin-top:2px}
+
+/* 2. Top main tabs directly under header */
+.top-tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:0 10px}
+.top-tabs-inner{max-width:960px;margin:0 auto;display:flex;gap:2px}
+.top-tabs button{flex:1;border:none;border-bottom:2px solid transparent;background:none;
+  border-radius:0;padding:8px 2px;color:var(--dim);font-size:12.5px;font-weight:600;min-height:36px;white-space:nowrap}
+.top-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.tab-cnt{display:inline-block;margin-left:3px;padding:0 5px;border-radius:999px;font-size:10.5px;
+  font-weight:800;background:rgba(255,140,36,.22);color:var(--orange);vertical-align:middle}
+.top-tabs button.on .tab-cnt{background:var(--accent);color:var(--on-accent)}
+
+/* Best Races (Pick) cards */
+.pick-sec-title{font-size:13px;font-weight:700;color:var(--accent);margin:10px 0 4px;display:flex;align-items:center;gap:6px}
+.pick-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:9px 11px;margin:6px 0;cursor:pointer;transition:border-color .15s}
+.pick-card:hover{border-color:var(--accent)}
+.pick-card.rank-S{border-left:3px solid var(--red)}
+.pick-card.rank-A{border-left:3px solid var(--orange)}
+.pick-card.rank-P{border-left:3px solid var(--blue)}
+.pick-card.rank-M{border-left:3px solid var(--border)}
+.pick-card.is-none{opacity:.55}
+.pick-l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.pick-l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:13px}
+.pick-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--dim)}
+.pick-l4{margin-top:4px;font-size:12px;color:var(--green);font-weight:600}
+.bet-guide{margin:5px 0 6px;padding:7px 10px;border-radius:8px;background:rgba(63,185,127,.07);
+  border:1px solid rgba(63,185,127,.35);font-size:12px}
+.bet-guide-head{font-weight:700;color:var(--green);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bet-guide-left{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.guide-toggle{display:inline-flex;gap:3px}
+.guide-toggle button{min-height:22px;padding:1px 7px;font-size:11px;border-radius:999px;
+  background:var(--surface);color:var(--dim);border:1px solid var(--border)}
+.guide-toggle button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.bet-guide-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.bet-guide-row:first-of-type{border-top:none}
+.bet-guide-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bet-guide-note{font-size:10.5px;color:var(--dim)}
+.badge-hit{background:var(--green);color:#0b1a12}
+.badge-ev-plus{background:rgba(63,185,127,.22);color:#5cd89c;border:1px solid #3fb97f}
+.badge-wb-buy{background:var(--green);color:#091a10;font-weight:800}
+.badge-wb-cand{background:rgba(74,158,255,.16);color:#7cb8ff;border:1px solid #4a9eff}
+.badge-wb-pass{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.wb-sub{font-size:11.5px;color:#5cd89c;font-weight:600;margin:2px 0 4px}
+.pick-filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.pick-filter-btn{border:1px solid var(--border);border-radius:999px;padding:3px 10px;min-height:26px;
+  background:var(--surface);color:var(--dim);font-size:12px}
+.pick-filter-btn.on{background:rgba(63,185,127,.2);color:#5cd89c;border-color:var(--green);font-weight:700}
+.badge-rank-S{background:var(--red);color:#fff}
+.badge-rank-A{background:var(--orange);color:#171300}
+.badge-rank-PS{background:rgba(74,158,255,.24);color:#8ec5ff;border:1px solid #4a9eff}
+.badge-rank-PA{background:rgba(154,154,165,.2);color:#d0d0da;border:1px solid #6a6b78}
+.badge-rank-M{background:rgba(74,158,255,.22);color:#7cb8ff;border:1px solid #4a9eff}
+
+#backoff{display:none;max-width:960px;margin:6px auto 0;padding:6px 10px;border:1px solid var(--red);
+  border-radius:8px;background:var(--surface);font-size:12px;color:#ffb4b6}
+#backoff.on{display:block}
+
+/* Toast notification */
+#toastWrap{position:fixed;right:12px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 24px)}
+.toast{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--accent);color:var(--text);font-size:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.55);animation:toastIn .18s ease}
+.toast.err{border-color:var(--red);color:#ffb4b6}
+.toast button{min-height:20px;padding:0 6px;font-size:12px;border:none;background:transparent;color:var(--dim)}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+main{max-width:960px;margin:0 auto;padding:6px 10px 0}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);border-radius:999px;padding:3px 11px;min-height:26px;
+  background:var(--surface);color:var(--dim);font-size:12px}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+
+/* 3. 1-line compact summary bar */
+.sum-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sum-chip{border:1px solid var(--border);border-radius:999px;padding:2px 9px;min-height:26px;
+  background:var(--surface2);color:var(--text);font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.sum-chip b{font-weight:700}
+.sum-chip.active{border-color:var(--accent);background:rgba(212,175,55,.15)}
+.sum-chip .gold-text{color:var(--accent)}
+.sum-chip .red-text{color:var(--red)}
+.sum-drawer{display:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;margin:6px 0;font-size:12px}
+.sum-drawer.on{display:block}
+.sum-drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:var(--accent)}
+.sum-drawer-list{display:flex;flex-wrap:wrap;gap:5px}
+.sum-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:2px 7px;
+  font-size:11px;color:var(--text);cursor:pointer}
+.sum-item:hover{border-color:var(--accent)}
+
+/* 4. Compact race chips with hole orange dot */
+.race-chips{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 6px}
+.race-chip{border:1px solid var(--border);border-radius:7px;padding:2px 7px;min-height:26px;
+  background:var(--surface);color:var(--dim);font-size:11.5px;display:inline-flex;align-items:center;gap:2px}
+.race-chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.race-chip.faded{opacity:.45}
+.race-chip.is-none{opacity:.55}
+.rc-tag{font-size:10px;font-weight:700}
+.rc-tag-low{color:#f3cf55} .rc-tag-high{color:#5cd89c} .rc-tag-none{color:var(--dim)}
+.rc-hole{color:var(--orange);font-size:10px;line-height:1}
+.race-chip.on .rc-tag{color:var(--on-accent)}
+.race-chip.on .rc-hole{color:#7a3200}
+
+.pills-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.mode-toggle{display:inline-flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px}
+.mode-toggle button{min-height:24px;padding:2px 10px;font-size:11.5px;border:none;border-radius:999px;background:transparent;color:var(--dim);font-weight:600}
+.mode-toggle button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.mode-toggle button.on.pace-btn{background:#6d28d9;color:#fff}
+.mode-toggle button.on.bounce-btn{background:#0284c7;color:#fff}
+.badge-bounce-tag{background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);font-weight:600}
+.badge-bb-S{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;border:none;font-weight:800}
+.badge-wb-both{background:linear-gradient(135deg,#ea580c,#0284c7);color:#fff;border:none;font-weight:800}
+.h-idx-val.top3-bounce{background:rgba(56,189,248,.18);color:#bae6fd}
+.badge-regime-slow{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.badge-regime-high{background:rgba(249,115,22,.16);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
+.badge-regime-std{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.badge-bomb{background:rgba(249,115,22,.14);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
+.badge-sign-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.badge-js-turf-s{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+.badge-js-long-hole{background:linear-gradient(135deg,#be185d,#e11d48);color:#fff;border:1px solid #fb7185;font-weight:800}
+.spice-card{background:var(--surface);border:1px solid rgba(244,63,94,.4);border-left:3px solid #f43f5e;
+  border-radius:10px;padding:8px 11px;margin:6px 0;cursor:pointer;transition:border-color .15s}
+.spice-card:hover{border-color:#fb7185}
+.spice-sec{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0}
+.spice-sec h3{margin:0 0 6px;font-size:13.5px;color:#fda4af}
+.badge-kill{background:rgba(148,163,184,.08);color:#94a3b8;border:1px solid rgba(148,163,184,.24);font-weight:500;font-size:10px;padding:0 4px}
+.promo-note{font-size:10.5px;color:#94a3b8;font-weight:500;margin-left:4px}
+.badge-going-good{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.25);font-weight:600}
+.badge-going-yaya{background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);font-weight:700}
+.badge-going-heavy{background:rgba(14,165,233,.24);color:#bae6fd;border:1px solid #38bdf8;font-weight:800}
+.badge-wet-boost{background:rgba(14,165,233,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);font-weight:700}
+.heavy-block-msg{margin-top:5px;font-size:11.5px;color:#fcd34d;display:flex;align-items:center;gap:5px}
+.badge-pb-S{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none;font-weight:800}
+.badge-pb-A{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.pb-picks-chip{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:0 5px}
+.pill{border:1px solid var(--border);border-radius:999px;padding:2px 8px;min-height:24px;
+  background:var(--surface);color:var(--dim);font-size:11px}
+.pill.on{background:rgba(255,255,255,.12);color:var(--text);border-color:rgba(255,255,255,.25);font-weight:700}
+
+/* Unified race card header */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0}
+.card h2{margin:0;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.card h3{margin:0 0 4px;font-size:14px}
+.race-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.race-title-inline{font-size:13px;font-weight:500;color:var(--dim)}
+.race-acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.race-foot-meta{display:flex;justify-content:flex-end;margin-top:4px;font-size:11px;color:rgba(139,146,165,.75)}
+
+/* Compact pace wide strip inside unified header */
+.pace-wide-box{margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border);font-size:12px}
+.pace-wide-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.pace-wide-title{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text);font-size:12px}
+.pace-wide-pairs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.pace-wide-pair{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;font-size:12.5px}
+.pace-wide-odds{color:var(--dim);font-size:11.5px}
+
+/* Minimal aligned horse grid */
+.horse-list-head{display:grid;grid-template-columns:minmax(0,1fr) 74px 108px 156px;gap:8px;
+  padding:6px 4px 4px;margin-top:8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  font-size:10.5px;color:var(--dim);letter-spacing:.03em}
+.horse-list-head .hcol-r{text-align:right}
+.horse-list-head .hcol-c{text-align:center}
+.horse{border-bottom:1px solid var(--border);padding:8px 4px;cursor:pointer;transition:background .12s}
+.horse:last-of-type{border-bottom:none}
+.horse:hover{background:rgba(255,255,255,.02)}
+.horse-grid{display:grid;grid-template-columns:minmax(0,1fr) 74px 108px 156px;gap:8px;align-items:center}
+.h-left{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.h-info{min-width:0;flex:1}
+.h-name-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.horse-name{font-weight:700;font-size:14px;color:#fff}
+.h-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:1px}
+.h-note-tag{font-size:10.5px;color:#94a3b8}
+.h-note-tag.neg{color:#caa961}
+.h-idx{text-align:center;font-variant-numeric:tabular-nums}
+.h-idx-val{font-size:16px;font-weight:800;color:var(--text);line-height:1.15;
+  display:inline-block;padding:2px 6px;border-radius:6px}
+.h-idx-val.top3{background:rgba(212,175,55,.14);color:#f3d266}
+.h-idx-val.top3-pace{background:rgba(139,92,246,.2);color:#ddd6fe}
+.h-idx-sub{font-size:10.5px;color:var(--dim);margin-top:1px}
+.h-odds{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--text)}
+.h-odds-pop{color:var(--dim);font-size:11px}
+.h-ev-sub{font-size:10.5px;color:var(--dim);margin-top:1px}
+.h-signs{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-variant-numeric:tabular-nums}
+.sign-cell{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;
+  padding:2px 4px;font-size:11px;white-space:nowrap}
+.sign-lbl{font-size:9.5px;opacity:.7;font-weight:600}
+.sign-S{background:rgba(244,63,94,.18);color:#fda4af;border:1px solid rgba(244,63,94,.55);font-weight:700}
+.sign-A{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);font-weight:700}
+.sign-B{color:#9ca3af;border:1px solid transparent}
+.sign-C{color:#6b7280;border:1px solid transparent}
+.sign-E{color:#6b7280;border:1px dashed rgba(255,255,255,.18)}
+.sign-na{color:rgba(139,146,165,.45);border:1px solid transparent}
+
+/* 5. 1-line conclusion bar */
+.conclusion-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:7px 0 4px;
+  padding:6px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px}
+.conc-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.conc-lbl{color:var(--dim);font-size:11.5px}
+.conc-top b{color:var(--accent)}
+.conc-hole b{color:var(--orange)}
+.conc-danger b{color:var(--purple)}
+
+/* JRA official 8 gate colors */
+.umaban{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:5px;font-size:12px;font-weight:800;flex-shrink:0}
+.waku-1{background:#ffffff;color:#111111;border:1px solid #999}
+.waku-2{background:#18191e;color:#ffffff;border:1px solid #555}
+.waku-3{background:#e53935;color:#ffffff}
+.waku-4{background:#1e88e5;color:#ffffff}
+.waku-5{background:#fdd835;color:#111111}
+.waku-6{background:#2e7d32;color:#ffffff}
+.waku-7{background:#fb8c00;color:#ffffff}
+.waku-8{background:#f48fb1;color:#111111}
+.waku-0{background:var(--surface2);color:var(--accent);border:1px solid var(--border)}
+
+.dim{color:var(--dim)} .small{font-size:12px}
+.gold-text{color:var(--accent);font-weight:700}
+.red-text{color:var(--red);font-weight:700}
+.purple-text{color:var(--purple);font-weight:700}
+.empty{border:1px dashed var(--border);border-radius:10px;padding:18px 12px;
+  text-align:center;color:var(--dim);margin:10px 0}
+
+.horse .badge{font-size:10px;padding:0 4px;line-height:1.45}
+.badge{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;line-height:1.6}
+.badge-S{background:#d4af37;color:#171300}
+.badge-A{background:#8a6d1f;color:#fff}
+.badge-B{background:#3a3b44;color:var(--text)}
+.badge-C{background:#2c2d34;color:var(--dim)}
+.badge-D{background:#22232a;color:var(--dim)}
+.badge-course{background:var(--red);color:#fff}
+.badge-hole{background:var(--orange);color:#171300}
+.badge-danger{background:rgba(167,139,250,.22);color:#c4b5fd;border:1px solid #8b5cf6}
+.badge-fin1{background:#d4af37;color:#171300}
+.badge-fin2{background:#a8b2c1;color:#14161a}
+.badge-fin3{background:#b87333;color:#fff}
+.badge-rel-low{background:rgba(212,175,55,.18);color:#f3cf55;border:1px solid #d4af37}
+.badge-rel-high{background:rgba(63,185,127,.2);color:#5cd89c;border:1px solid #3fb97f}
+.badge-rel-none{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.badge-na{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.ev-high{color:var(--accent);font-weight:700}
+
+.past{font-size:12px;color:var(--dim);margin-top:5px;padding-left:28px;display:none}
+.past.on{display:block}
+.past table{width:100%;border-collapse:collapse}
+.past td,.past th{border-bottom:1px solid var(--border);padding:3px 4px;text-align:left}
+
+.value-row{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;
+  border-top:1px solid var(--border);padding:7px 0;font-size:13px}
+.value-row:first-of-type{border-top:none}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.wx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.wx-card h3{margin:0 0 2px;font-size:14px;color:var(--accent)}
+.bias-memo{margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-size:11.5px;line-height:1.45;color:var(--dim)}
+.bias-memo-head{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+.bias-line{margin:3px 0;padding:2px 6px;border-left:2px solid rgba(148,163,184,.3);border-radius:0 4px 4px 0;background:rgba(255,255,255,.02)}
+.bias-line.wet{border-left-color:#38bdf8;background:rgba(56,189,248,.06);color:#cbd5e1}
+.bias-line.venue-note{border-left-color:rgba(212,175,55,.45);color:#b6bdce}
+.bias-line b{color:var(--text);font-weight:700}
+.diag{font-size:12px;overflow-x:auto}
+.diag table{width:100%;border-collapse:collapse}
+.diag td,.diag th{border-bottom:1px solid var(--border);padding:3px 4px;text-align:left;vertical-align:top}
+.diag .ok{color:var(--green)} .diag .ng{color:var(--red)}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6px 0}
+.note{font-size:11.5px;color:var(--dim);margin:10px 0}
+.guide-box{margin:4px 0 6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 10px}
+.guide-box summary{font-size:12px;font-weight:600;color:var(--dim);padding:3px 0;list-style:none}
+.guide-box summary::-webkit-details-marker{display:none}
+.guide-box[open] summary{color:var(--accent);margin-bottom:6px}
+.guide-list{margin:0 0 6px;padding-left:16px;font-size:12px;color:var(--dim);line-height:1.6}
+.guide-list li{margin-bottom:4px}
+.guide-list b{color:var(--text)}
+.site-footer{max-width:960px;margin:16px auto 0;padding:10px 12px 4px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--dim);text-align:center}
+.tab{display:none}
+.tab.on{display:block}
+
+/* Static read-only mode hides all mutation controls */
+body.static-mode #btnPrevDay,
+body.static-mode #btnNextDay,
+body.static-mode #btnRefreshAll,
+body.static-mode #btnFetchResults,
+body.static-mode #venueDayBtns,
+body.static-mode #raceCards button[data-act],
+body.static-mode #btnWeather,
+body.static-mode #btnBaba,
+body.static-mode #btnResults,
+body.static-mode #btnTestJbis{display:none!important}
+
+@media (max-width: 640px){
+  .horse-list-head{display:none}
+  .horse-grid{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .h-left{grid-column:1;grid-row:1}
+  .h-idx{grid-column:2;grid-row:1;text-align:right}
+  .h-odds{grid-column:1;grid-row:2;text-align:left;padding-left:30px;display:flex;align-items:center;gap:8px}
+  .h-signs{grid-column:2;grid-row:2;justify-content:end}
+}
+@media (max-width: 520px){
+  .logo{font-size:13px}
+  .head-date{font-size:11px}
+  #btnRefreshAll,#btnFetchResults{font-size:11px;padding:2px 7px}
+  .top-tabs button{font-size:11.5px}
+  .past{padding-left:0}
+  .conclusion-bar{font-size:12px;gap:4px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-bar">
+    <div class="head-left">
+      <h1 class="logo">TRACK EDGE</h1>
+      <div class="date-nav">
+        <button id="btnPrevDay" title="前の開催日へ">◀</button>
+        <span class="head-date" id="headDate">開催未取得</span>
+        <button id="btnNextDay" title="次の開催日へ">▶</button>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="static-pill">閲覧専用</span>
+      <button id="btnFetchResults" title="発走済みの未取得確定結果をまとめて取得">🏁 結果一括取得</button>
+      <button id="btnRefreshAll" class="gold">🔄 全更新</button>
+      <button id="btnHelp" class="icon-btn" title="指数の見方・注意点">?</button>
+    </div>
+  </div>
+  <div id="progress"><div class="bar"><div id="progressBar"></div></div>
+    <div id="progressText"></div></div>
+</header>
+
+<nav class="top-tabs">
+  <div class="top-tabs-inner">
+    <button data-tab="tab-picks">🔥 勝負レース<span class="tab-cnt" id="pickTabCount">0</span></button>
+    <button data-tab="tab-index" class="on">📊 指数・出馬表</button>
+    <button data-tab="tab-value">💡 妙味馬まとめ</button>
+    <button data-tab="tab-weather">🌤 天気・馬場</button>
+  </div>
+</nav>
+
+<div id="backoff"></div>
+<div id="toastWrap"></div>
+
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-label="指数の見方・注意点">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>ℹ 指数の見方・注意点</h3>
+      <button type="button" class="small" id="btnHelpClose">閉じる</button>
+    </div>
+    <ul class="guide-list">
+      <li><b>📊 総合能力指数</b>：オッズ非依存の地力指標（純粋フロア・先行力・騎手基礎力・同芝ダ上がり順位・TS・年齢・同級以上好走歴から算出、芝ダ替わり・連闘・7歳以上を減点）。市場人気とのギャップ確認に活用します。</li>
+      <li><b>⚡ 展開ミスマッチ指数</b>：先行馬比率からレースのペース（スロー／ハイ／標準）を判定し、展開利＋純粋フロア＋相対上がり順位を偏差値化。</li>
+      <li><b>🔄 逆張り巻き返し指数</b>：市場の前走着順への過剰反応を突く指標（純粋フロア・騎手強化・JS・人気裏切り・前走不利を加点、フロック好走・連闘・7歳以上を減点）。</li>
+      <li><b>2大勝負レース</b>：<b>🔥芝JS勝負</b>（芝×展開1位の騎手JS 1.08以上・ワイド2点／稍重〜不良時は <code>☔道悪好機</code> で期待値上昇）と <b>🔄芝・逆張り勝負</b>（芝12頭以上×逆張り1位が前走人気裏切り＆2〜9人気・ワイド2点／芝の重・不良時は自動見送り）。軸が <code>TS=E</code>・<code>7歳+</code>・<code>芝14日以内</code> の場合は自動見送り、相手の芝14日以内は自動繰上げされます。</li>
+      <li><b>TS / JS ランク・警告タグ</b>：TS＝コース3年相関、JS＝騎手条件適性（<code>S</code>/<code>A</code>が強み）。<code>⚠️危険</code>：1〜3人気（または5倍以下）で TS=E（芝は JS=E も含む）に該当する信頼度低下馬。</li>
+      <li><b>消し警告タグ</b>：<code>7歳+</code>（7歳以上）／<code>連闘</code>（9日以内）／<code>中1週</code>（芝10〜14日）／<code>ダ混合牝</code>（ダート牡馬混合の牝馬）／<code>芝⇄ダ</code>（芝ダ替わり）／<code>斤増+3</code>（前走比+3kg以上）／<code>重外枠</code>（芝の重・不良時の外枠・馬番比率67%超）。</li>
+      <li><b>🎯芝長JS穴</b>：芝1800m超で7番人気以下かつJS1位(S)の単勝大穴スパイス枠（小額推奨）。</li>
+    </ul>
+  </div>
+</div>
+
+<main>
+  <section class="tab" id="tab-picks">
+    <div id="picksEmpty" class="empty">勝負レースの抽出データがありません。<br>
+      出馬表・オッズを取得すると高信頼レースから自動抽出します。</div>
+    <div id="picksBody"></div>
+  </section>
+
+  <section class="tab on" id="tab-index">
+    <div class="top-row">
+      <div class="chips" id="venueChips"></div>
+      <div id="indexQuickFilter"></div>
+    </div>
+
+    <div id="indexEmpty" class="empty">レース情報はまだ取得していません。<br>
+      右上の「🔄 全更新」を押して取得してください。</div>
+    <div id="indexBody" style="display:none">
+      <div class="race-chips" id="raceChips"></div>
+      <div class="pills-row">
+        <div class="mode-toggle" id="modeToggle">
+          <button type="button" data-imode="standard" class="on">📊 総合能力</button>
+          <button type="button" data-imode="pace" class="pace-btn">⚡ 展開ミスマッチ</button>
+          <button type="button" data-imode="bounce" class="bounce-btn">🔄 逆張り巻き返し</button>
+        </div>
+        <div class="pills" id="sortPills"></div>
+      </div>
+      <div id="raceCards"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-value">
+    <div id="turfLongSpice"></div>
+    <div class="card">
+      <h2>🔥 妙味馬まとめ</h2>
+      <div class="dim small">EV（期待値）の高い馬を全開催場横断でEV降順に表示します。</div>
+      <div id="venueDayBtns" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div id="unannouncedNote" class="card" style="display:none;border-color:var(--accent)">
+      オッズ未発表のレースがあります。そのレースはEVなし（指数とAI勝率のみ）です。
+    </div>
+    <div id="valueEmpty" class="empty">EVを計算できる馬がまだありません。<br>
+      「1日分一気に取得」または「🔄 全更新」で出馬表とオッズを取得してください。</div>
+    <div id="valueList"></div>
+  </section>
+
+  <section class="tab" id="tab-weather">
+    <div class="card">
+      <h2>🌤 天気・馬場</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button id="btnWeather">天気を更新</button>
+        <button id="btnBaba">馬場情報を更新</button>
+      </div>
+      <div class="dim small" id="wxFetchedAt" style="margin-top:6px"></div>
+    </div>
+    <div class="wx-grid" id="wxGrid"></div>
+    <p class="note">天気データ出典：Open-Meteo（CC BY 4.0） / レースデータ：netkeiba</p>
+    <details id="diagPanel">
+      <summary>🔧 取得診断パネル</summary>
+      <div class="card diag" id="diagBody"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+        <button id="btnResults" class="small">当日バイアス結果を取得（最大5R）</button>
+        <button id="btnTestJbis" class="small">JBIS疎通テスト</button>
+      </div>
+      <div class="dim small" id="testResult"></div>
+      <div class="dim small">リクエスト間隔 6〜8秒ランダム（直列）。403で即時停止し、20分間のバックオフに入ります。</div>
+    </details>
+  </section>
+</main>
+
+<footer class="site-footer">
+  ※本サイトの指数・EVは独自算出の参考指標であり、的中や利益を保証するものではありません。馬券の購入は自己責任でお願いいたします。
+</footer>
+
+<script>
+"use strict";
+let state = null;
+let selectedVenue = null;
+let selectedRace = 1;
+let sortMode = "number"; // number | index | ev | popularity | course
+let pollTimer = null;
+let autoSelectedDate = null;
+let isStaticMode = false;
+let openDrawer = null; // null | "course" | "danger"
+let lastBannerText = null;
+let lastStoppedReason = null;
+let guideTypeOverride = {}; // { race_id: "ワイド" | "馬連" }
+let wideFilterOnly = false;
+let paceBattleFilterOnly = false;
+let picksFilter = "all"; // "all" | "pace" | "bounce"
+let indexMode = "standard"; // "standard" | "pace" | "bounce"
+
+const $ = (id) => document.getElementById(id);
+
+function todayJstStr(){
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(jst.getUTCDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+function nowJstMinutes(){
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  return jst.getUTCHours() * 60 + jst.getUTCMinutes();
+}
+function parseStartMin(t){
+  if(!t) return null;
+  const m = String(t).match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if(isNaN(hh) || isNaN(mm) || hh > 23 || mm > 59) return null;
+  return hh * 60 + mm;
+}
+function findNextRaceInVenue(venue, nowMin){
+  const races = (venue && venue.races) || [];
+  if(!races.length) return 1;
+  let best = null;
+  races.forEach((r) => {
+    const m = parseStartMin(r.start_time);
+    if(m != null && m >= nowMin){
+      if(!best || m < best.m || (m === best.m && r.race_no < best.race_no)){
+        best = {m, race_no: r.race_no};
+      }
+    }
+  });
+  return best ? best.race_no : races[races.length - 1].race_no;
+}
+function selectNextUpcomingRace(day){
+  if(!day || !day.venues || !day.venues.length) return;
+  if(day.date !== todayJstStr()){
+    selectedVenue = day.venues[0].name;
+    selectedRace = 1;
+    return;
+  }
+  const nowMin = nowJstMinutes();
+  let best = null;
+  day.venues.forEach((v) => {
+    (v.races || []).forEach((r) => {
+      const m = parseStartMin(r.start_time);
+      if(m != null && m >= nowMin){
+        if(!best || m < best.m){
+          best = {venue: v.name, race_no: r.race_no, m};
+        }
+      }
+    });
+  });
+  if(best){
+    selectedVenue = best.venue;
+    selectedRace = best.race_no;
+  }else{
+    const v0 = day.venues[0];
+    selectedVenue = v0.name;
+    selectedRace = (v0.races && v0.races.length) ? v0.races[v0.races.length - 1].race_no : 1;
+  }
+}
+
+function fmtTime(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function showToast(text, isErr){
+  if(!text) return;
+  const wrap = $("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  const span = document.createElement("span");
+  span.textContent = text;
+  el.appendChild(span);
+  if(isErr){
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", () => el.remove());
+    el.appendChild(closeBtn);
+  }else{
+    setTimeout(() => el.remove(), 3000);
+  }
+  wrap.appendChild(el);
+  while(wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+}
+
+async function api(path, body){
+  const res = await fetch(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : "{}",
+  });
+  return res.json();
+}
+
+async function refreshState(){
+  try{
+    const res = await fetch("/api/state");
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    state = await res.json();
+    isStaticMode = false;
+    document.body.classList.remove("static-mode");
+    render();
+    return;
+  }catch(e){}
+  try{
+    const res2 = await fetch("./state.json?t=" + Date.now());
+    if(!res2.ok) throw new Error("HTTP " + res2.status);
+    state = await res2.json();
+    isStaticMode = true;
+    document.body.classList.add("static-mode");
+    showToast("閲覧専用モード（PCで更新した最新データを表示中）", false);
+    render();
+  }catch(e2){
+    showToast("サーバーに接続できません。server.py が起動しているか確認してください。", true);
+  }
+}
+
+function startPolling(){
+  if(pollTimer) return;
+  pollTimer = setInterval(async () => {
+    await refreshState();
+    if(!state || !state.progress || !state.progress.running){
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }, 2000);
+}
+
+function switchTab(name){
+  document.querySelectorAll(".top-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === name));
+}
+document.querySelectorAll(".top-tabs button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function render(){
+  if(!state) return;
+  if(state.race_day && state.race_day.date && autoSelectedDate !== state.race_day.date){
+    selectNextUpcomingRace(state.race_day);
+    autoSelectedDate = state.race_day.date;
+  }
+  renderHeader();
+  renderVenueChips();
+  renderPicksTab();
+  renderIndexTab();
+  renderValueTab();
+  renderWeatherTab();
+  renderDiag();
+}
+
+function collectBestRaces(day){
+  const rankS = [], rankA = [], provPicks = [], mains = [];
+  if(!day || !day.venues) return {rankS, rankA, provPicks, mains};
+  const allItems = [];
+  day.venues.forEach((v, vi) => {
+    (v.races || []).forEach((r) => {
+      const horses = r.horses || [];
+      if(!horses.length) return;
+      const idxSorted = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
+      const top1 = idxSorted[0] || null;
+      const holes = horses.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0));
+      const dangers = horses.filter((h) => h.dangerous).sort((a, b) => (a.popularity || 99) - (b.popularity || 99));
+      const m = parseStartMin(r.start_time);
+      allItems.push({venue: v.name, vi, race: r, top1, holes, dangers, startMin: m == null ? 9999 : m, provRank: null});
+    });
+  });
+  allItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+  allItems.forEach((it) => {
+    const rel = it.race.reliability;
+    if(rel === "none" || rel === "low"){
+      if(it.race.race_no === 11) mains.push(it);
+      return;
+    }
+    if(rel === "high" && it.top1 && it.top1.hole){
+      rankS.push(it);
+    }else if(rel === "high" && (it.holes.length > 0 || (it.top1 && it.top1.ev != null && it.top1.ev >= 1.0))){
+      rankA.push(it);
+    }else if(!it.race.bias_reflected && (it.race.avg_past_runs || 0) >= 3.5){
+      if(it.top1 && it.top1.hole){
+        it.provRank = "PS";
+        provPicks.push(it);
+      }else if(it.holes.length > 0 || (it.top1 && it.top1.ev != null && it.top1.ev >= 1.0)){
+        it.provRank = "PA";
+        provPicks.push(it);
+      }else if(it.race.race_no === 11){
+        mains.push(it);
+      }
+    }else if(it.race.race_no === 11){
+      mains.push(it);
+    }
+  });
+  return {rankS, rankA, provPicks, mains};
+}
+
+function renderPicksTab(){
+  const day = state.race_day;
+  const allBattle = [];
+  let paceCnt = 0, bounceCnt = 0;
+
+  if(day && day.venues){
+    day.venues.forEach((v, vi) => {
+      (v.races || []).forEach((r) => {
+        const pb = r.pace_battle || null;
+        const bb = r.bounce_battle || null;
+        const hasPace = !!(pb && pb.grade === "S");
+        const hasBounce = !!(bb && bb.grade === "S");
+        if(!hasPace && !hasBounce) return;
+        if(hasPace) paceCnt++;
+        if(hasBounce) bounceCnt++;
+        const horses = r.horses || [];
+        const pSorted = horses.filter((h) => h.pace_index != null).sort((a, b) => b.pace_index - a.pace_index);
+        const bSorted = horses.filter((h) => h.bounce_index != null).sort((a, b) => b.bounce_index - a.bounce_index);
+        const m = parseStartMin(r.start_time);
+        allBattle.push({
+          venue: v.name, vi, race: r, pb, bb, hasPace, hasBounce,
+          p1: pSorted[0] || null, p2: pSorted[1] || null, p3: pSorted[2] || null,
+          b1: bSorted[0] || null, b2: bSorted[1] || null, b3: bSorted[2] || null,
+          startMin: m == null ? 9999 : m,
+        });
+      });
+    });
+    allBattle.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+  }
+
+  const cntEl = $("pickTabCount");
+  if(cntEl) cntEl.textContent = String(allBattle.length);
+
+  const empty = $("picksEmpty"), body = $("picksBody");
+  if(!day || !allBattle.length){
+    empty.style.display = "block";
+    body.innerHTML = "";
+    return;
+  }
+  empty.style.display = "none";
+  body.innerHTML = "";
+
+  // Filter chips: すべて / 🔥芝JS勝負 / 🔄芝・逆張り勝負
+  const fbar = document.createElement("div");
+  fbar.className = "pick-filter-bar";
+  const chips = [
+    ["all", "すべて（" + allBattle.length + "R）"],
+    ["pace", "🔥 芝JS勝負（" + paceCnt + "R）"],
+    ["bounce", "🔄 芝・逆張り勝負（" + bounceCnt + "R）"],
+  ];
+  chips.forEach(([key, label]) => {
+    const b = document.createElement("button");
+    b.className = "pick-filter-btn" + (picksFilter === key ? " on" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { picksFilter = key; renderPicksTab(); });
+    fbar.appendChild(b);
+  });
+  body.appendChild(fbar);
+
+  const shown = allBattle.filter((it) => {
+    if(picksFilter === "pace") return it.hasPace;
+    if(picksFilter === "bounce") return it.hasBounce;
+    return true;
+  });
+
+  if(!shown.length){
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "該当する勝負レースはありません。";
+    body.appendChild(d);
+    return;
+  }
+
+  shown.forEach((it) => {
+    const r = it.race;
+    const useBounce = (!it.hasPace && it.hasBounce) || (picksFilter === "bounce" && it.hasBounce);
+    const card = document.createElement("div");
+    card.className = "pick-card " + (it.hasPace && it.hasBounce ? "rank-S" : (useBounce ? "rank-P" : "rank-" + it.pb.grade));
+
+    let badgeHtml = "";
+    if(it.hasPace && it.hasBounce){
+      badgeHtml = '<span class="badge badge-wb-both">🔥🔄W勝負</span>';
+    }else if(it.hasPace){
+      badgeHtml = '<span class="badge badge-pb-S">' + esc(it.pb.label) + '</span>';
+    }else{
+      badgeHtml = '<span class="badge badge-bb-S">' + esc(it.bb.label) + '</span>';
+    }
+    if(it.hasPace && it.pb && it.pb.wet_turf_boost){
+      badgeHtml += '<span class="badge badge-wet-boost" title="芝・稍重〜不良で期待値上昇">☔道悪好機</span>';
+    }
+
+    const reg = r.pace_regime || "";
+    const regCls = reg === "スロー" ? "badge-regime-slow" : (reg === "ハイ" ? "badge-regime-high" : "badge-regime-std");
+    const regBadge = (it.hasPace && reg) ? '<span class="badge ' + regCls + '">' + esc(reg) + '</span>' : "";
+
+    let html = '<div class="pick-l1">' + badgeHtml +
+      '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
+      (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
+      '<span>' + esc(r.title || "") + (r.surface ? ' (' + esc(r.surface) + (r.distance || '') + 'm)' : '') + '</span>' +
+      regBadge + '</div>';
+
+    const ax = useBounce ? it.b1 : it.p1;
+    const activeBattle = useBounce ? it.bb : it.pb;
+    const byNum = new Map((r.horses || []).map((h) => [h.number, h]));
+    const oppList = (activeBattle && activeBattle.opp_numbers && activeBattle.opp_numbers.length)
+      ? activeBattle.opp_numbers.map((n) => byNum.get(n)).filter(Boolean)
+      : (useBounce ? [it.b2, it.b3].filter(Boolean) : [it.p2, it.p3].filter(Boolean));
+    const axScore = useBounce ? (ax ? ax.bounce_index : null) : (ax ? ax.pace_index : null);
+    const axLbl = useBounce ? '<span style="color:#7dd3fc;font-weight:700">🔄 逆張り1位</span>' : '<span class="purple-text">⚡ 展開1位</span>';
+
+    if(ax){
+      const oddsStr = (r.odds_announced && ax.odds != null)
+        ? esc(ax.odds) + '倍(' + (ax.popularity || '—') + '人)'
+        : '未発表';
+      const jsHtml = ax.js_rank
+        ? '<span class="sign-cell sign-' + esc(ax.js_rank) + '" style="display:inline-flex">JS ' + esc(ax.js_rank) + ' ' + Number(ax.js_val).toFixed(2) + '</span>'
+        : '';
+      html += '<div class="pick-l2">' + axLbl +
+        umabanBadge(ax.frame, ax.number) +
+        '<b>' + esc(ax.name) + '</b>' + finishBadge(ax.result_finish) +
+        '<span class="dim small">' + (useBounce ? '逆張り ' : '展開 ') + (axScore != null ? Number(axScore).toFixed(1) : '—') + ' / ' + oddsStr + '</span>' +
+        jsHtml + '</div>';
+    }
+
+    if(ax && oppList.length){
+      const po = r.pair_odds || null;
+      const wMap = po && po.wide ? po.wide : null;
+      html += '<div class="pace-wide-pairs" style="margin-top:6px">';
+      oppList.forEach((opp) => {
+        const pkey = Math.min(ax.number, opp.number) + "-" + Math.max(ax.number, opp.number);
+        const raw = wMap ? wMap[pkey] : null;
+        const fa = ax.result_finish, fb = opp.result_finish;
+        const hit = (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3);
+        const oddsTxt = (Array.isArray(raw) && raw.length >= 2)
+          ? '<span class="pace-wide-odds">（' + Number(raw[0]).toFixed(1) + '〜' + Number(raw[1]).toFixed(1) + '倍）</span>'
+          : '';
+        html += '<span class="pace-wide-pair"><span class="pb-picks-chip">' + ax.number + '-' + opp.number + '</span>' +
+          '<span class="small">' + esc(ax.name) + ' － ' + esc(opp.name) + '</span>' +
+          oddsTxt + (hit ? '<span class="badge badge-hit">🎯的中</span>' : '') + '</span>';
+      });
+      if(activeBattle && activeBattle.opp_promoted){
+        html += '<span class="promo-note">※連闘馬を繰上済</span>';
+      }
+      html += '</div>';
+    }
+
+    card.innerHTML = html;
+    card.addEventListener("click", () => {
+      selectedVenue = it.venue;
+      selectedRace = r.race_no;
+      indexMode = useBounce ? "bounce" : "pace";
+      sortMode = "index";
+      switchTab("tab-index");
+      render();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+    body.appendChild(card);
+  });
+}
+
+function renderHeader(){
+  const day = state.race_day;
+  $("headDate").textContent = day ? day.date.replace(/-/g, "/") : "開催未取得";
+  const p = state.progress || {};
+  const prog = $("progress");
+  if(p.running){
+    prog.classList.add("on");
+    const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+    $("progressBar").style.width = pct + "%";
+    $("progressText").textContent = (p.current || "更新中") + "（" + p.done + "/" + p.total + "）";
+    startPolling();
+  }else{
+    prog.classList.remove("on");
+    if(!isStaticMode && p.stopped_reason && p.stopped_reason !== lastStoppedReason){
+      lastStoppedReason = p.stopped_reason;
+      showToast(p.stopped_reason, /エラー|403|失敗/.test(p.stopped_reason));
+    }
+  }
+  const bo = $("backoff");
+  const remain = (state.gate && state.gate.backoff_remaining_sec) || 0;
+  if(remain > 0){
+    bo.classList.add("on");
+    bo.textContent = "取得はバックオフ中です（残り約" + Math.ceil(remain / 60) + "分）。" +
+      (state.gate.backoff_reason || "") + " 前回のデータを表示しています。";
+  }else{
+    bo.classList.remove("on");
+  }
+  if(!isStaticMode && state.banner && state.banner.text && state.banner.text !== lastBannerText){
+    lastBannerText = state.banner.text;
+  }
+}
+
+function renderVenueChips(){
+  const box = $("venueChips");
+  const day = state.race_day;
+  const venues = day ? day.venues : state.venues;
+  if(!selectedVenue && venues.length) selectedVenue = venues[0].name;
+  box.innerHTML = "";
+  venues.forEach((v) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (v.name === selectedVenue ? " on" : "");
+    b.textContent = v.name;
+    b.addEventListener("click", () => {
+      selectedVenue = v.name;
+      openDrawer = null;
+      selectedRace = (day && day.date === todayJstStr()) ? findNextRaceInVenue(v, nowJstMinutes()) : 1;
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+
+function currentVenue(){
+  const day = state.race_day;
+  if(!day) return null;
+  return day.venues.find((v) => v.name === selectedVenue) || day.venues[0] || null;
+}
+
+function gradeBadge(grade, kind){
+  if(!grade) return '<span class="badge badge-na">データ不足</span>';
+  const cls = kind === "course" ? "badge-course" : "badge-" + grade;
+  return '<span class="badge ' + cls + '">' + esc(grade) + '</span>';
+}
+
+function finishBadge(fin){
+  return (fin === 1 || fin === 2 || fin === 3)
+    ? '<span class="badge badge-fin' + fin + '">' + fin + '着</span>'
+    : "";
+}
+
+function reliabilityBadge(rel, avg){
+  const aTxt = avg != null ? "平均過去走 " + Number(avg).toFixed(1) + "走" : "";
+  if(rel === "low") return '<span class="badge badge-rel-low" title="' + esc(aTxt) + '">⚠ データ不足</span>';
+  if(rel === "high") return '<span class="badge badge-rel-high" title="' + esc(aTxt) + '">★ 高信頼</span>';
+  if(rel === "none") return '<span class="badge badge-rel-none" title="新馬戦・障害戦（指数対象外）">対象外</span>';
+  return "";
+}
+
+function reliabilityChipMark(rel){
+  if(rel === "low") return '<span class="rc-tag rc-tag-low" title="データ不足">⚠</span>';
+  if(rel === "high") return '<span class="rc-tag rc-tag-high" title="高信頼">★</span>';
+  if(rel === "none") return '<span class="rc-tag rc-tag-none" title="対象外">×</span>';
+  return "";
+}
+
+function umabanBadge(frame, num){
+  const w = (frame >= 1 && frame <= 8) ? frame : 0;
+  return '<span class="umaban waku-' + w + '">' + esc(num) + '</span>';
+}
+
+function computeBetGuide(race, forceType){
+  if(!race || race.reliability === "none") return null;
+  const horses = race.horses || [];
+  if(horses.length < 2) return null;
+  const indexed = horses.filter((h) => h.index != null).sort((a, b) => b.index - a.index);
+  if(indexed.length < 2) return null;
+  const axis = indexed[0];
+  const recWide = (axis.popularity != null && axis.popularity >= 5) || (axis.odds != null && Number(axis.odds) >= 10.0);
+  const recType = recWide ? "ワイド" : "馬連";
+  const betType = (forceType === "ワイド" || forceType === "馬連") ? forceType : recType;
+  const isWide = betType === "ワイド";
+  const maxOpp = horses.length <= 8 ? 2 : 3;
+
+  const top5Nums = new Set(indexed.slice(0, 5).map((h) => h.number));
+  const others = horses.filter((h) => h.number !== axis.number);
+  const picked = [];
+  const used = new Set();
+  const addFrom = (arr) => {
+    for(const h of arr){
+      if(picked.length >= maxOpp) break;
+      if(!used.has(h.number)){ used.add(h.number); picked.push(h); }
+    }
+  };
+  addFrom(others.filter((h) => h.hole).sort((a, b) => (b.ev || 0) - (a.ev || 0)));
+  addFrom(others.filter((h) => top5Nums.has(h.number) && h.ev != null && h.ev >= 0.85 && !h.dangerous).sort((a, b) => (b.ev || 0) - (a.ev || 0)));
+  addFrom(others.filter((h) => top5Nums.has(h.number) && !h.dangerous).sort((a, b) => (b.index || 0) - (a.index || 0)));
+  addFrom(others.slice().sort((a, b) => (b.ai_win_rate || 0) - (a.ai_win_rate || 0)));
+  if(!picked.length) return null;
+
+  const rawPs = horses.map((h) => Math.max(Number(h.ai_win_rate || 0), 1e-6));
+  const sumP = rawPs.reduce((acc, v) => acc + v, 0) || 1.0;
+  const pMap = new Map();
+  horses.forEach((h, i) => pMap.set(h.number, rawPs[i] / sumP));
+
+  const pa = pMap.get(axis.number) || 1e-6;
+  const pairs = picked.map((opp) => {
+    const pb = pMap.get(opp.number) || 1e-6;
+    const pq = (1 - pa > 1e-9 ? pa * (pb / (1 - pa)) : 0) + (1 - pb > 1e-9 ? pb * (pa / (1 - pb)) : 0);
+    let prob = pq;
+    if(isWide){
+      let thirdSum = 0;
+      for(const k of horses){
+        if(k.number === axis.number || k.number === opp.number) continue;
+        const pk = pMap.get(k.number) || 1e-6;
+        if(1 - pa > 1e-9 && 1 - pa - pk > 1e-9) thirdSum += pa * (pk / (1 - pa)) * (pb / (1 - pa - pk));
+        if(1 - pb > 1e-9 && 1 - pb - pk > 1e-9) thirdSum += pb * (pk / (1 - pb)) * (pa / (1 - pb - pk));
+        if(1 - pk > 1e-9 && 1 - pk - pa > 1e-9) thirdSum += pk * (pa / (1 - pk)) * (pb / (1 - pk - pa));
+        if(1 - pk > 1e-9 && 1 - pk - pb > 1e-9) thirdSum += pk * (pb / (1 - pk)) * (pa / (1 - pk - pb));
+      }
+      prob = pq + thirdSum;
+    }
+    prob = Math.max(1e-6, Math.min(1.0, prob));
+    const fa = axis.result_finish, fb = opp.result_finish;
+    const hit = isWide
+      ? (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3)
+      : (fa >= 1 && fa <= 2 && fb >= 1 && fb <= 2);
+    return {opp, prob, borderOdds: 1.0 / prob, hit};
+  });
+
+  return {betType, recType, isWide, axis, pairs};
+}
+
+function computeWideBuyJudge(race){
+  if(!race || race.reliability !== "high") return null;
+  const bg = computeBetGuide(race, "ワイド");
+  if(!bg || !bg.axis) return null;
+  const axis = bg.axis;
+  const pop = axis.popularity;
+  const ev = axis.ev != null ? Number(axis.ev) : 0;
+  if(!(pop != null && pop >= 1 && pop <= 3 && ev >= 0.90)) return null;
+
+  const po = race.pair_odds;
+  const wMap = po && po.wide ? po.wide : null;
+  if(!wMap || !Object.keys(wMap).length){
+    return {status: "candidate", buyCount: 0, label: "🔍 ワイド候補"};
+  }
+  let buyCount = 0;
+  bg.pairs.forEach((p) => {
+    const a = Math.min(axis.number, p.opp.number);
+    const b = Math.max(axis.number, p.opp.number);
+    const raw = wMap[a + "-" + b];
+    if(Array.isArray(raw) && raw.length >= 1){
+      const lo = Number(raw[0]);
+      if(lo > 0 && p.prob * lo >= 1.0) buyCount++;
+    }
+  });
+  if(buyCount >= 1){
+    return {status: "buy", buyCount, label: "🎯 ワイド買い (" + buyCount + "点)"};
+  }
+  return {status: "pass", buyCount: 0, label: "ワイド見送り"};
+}
+
+function wideBuyBadge(race){
+  const j = computeWideBuyJudge(race);
+  if(!j) return "";
+  if(j.status === "buy") return '<span class="badge badge-wb-buy">' + esc(j.label) + '</span>';
+  if(j.status === "candidate") return '<span class="badge badge-wb-cand" title="高信頼×◎1〜3人気×EV0.90+（ワイドオッズ未取得）">' + esc(j.label) + '</span>';
+  return '<span class="badge badge-wb-pass" title="ワイド実質EV 1.00以上の相手なし">' + esc(j.label) + '</span>';
+}
+
+function primaryListBadge(race, fallbackRank){
+  const j = computeWideBuyJudge(race);
+  if(j && j.status === "buy") return '<span class="badge badge-wb-buy">' + esc(j.label) + '</span>';
+  if(j && j.status === "candidate") return '<span class="badge badge-wb-cand">' + esc(j.label) + '</span>';
+  if(fallbackRank === "S") return '<span class="badge badge-rank-S">🔥 S</span>';
+  if(fallbackRank === "A") return '<span class="badge badge-rank-A">⚡ A</span>';
+  if(fallbackRank === "PS") return '<span class="badge badge-rank-PS">⏳ 暫定S</span>';
+  if(fallbackRank === "PA") return '<span class="badge badge-rank-PA">⏳ 暫定A</span>';
+  return "";
+}
+
+function reliabilityLabelText(rel){
+  if(rel === "high") return "高信頼";
+  if(rel === "low") return "データ不足";
+  if(rel === "none") return "対象外";
+  return "標準";
+}
+
+function sortHorses(horses){
+  const arr = horses.slice();
+  if(sortMode === "index"){
+    if(indexMode === "pace"){
+      arr.sort((a, b) => (b.pace_index == null ? -1 : a.pace_index == null ? 1 : b.pace_index - a.pace_index));
+    }else if(indexMode === "bounce"){
+      arr.sort((a, b) => (b.bounce_index == null ? -1 : a.bounce_index == null ? 1 : b.bounce_index - a.bounce_index));
+    }else{
+      const av = (x) => x.ability_index != null ? x.ability_index : x.index;
+      arr.sort((a, b) => (av(b) == null ? -1 : av(a) == null ? 1 : av(b) - av(a)));
+    }
+  }else if(sortMode === "popularity"){
+    arr.sort((a, b) => (a.popularity == null ? 1 : b.popularity == null ? -1 : a.popularity - b.popularity));
+  }else if(sortMode === "ts"){
+    arr.sort((a, b) => (b.ts_val == null ? -1 : a.ts_val == null ? 1 : b.ts_val - a.ts_val));
+  }else if(sortMode === "js"){
+    arr.sort((a, b) => (b.js_val == null ? -1 : a.js_val == null ? 1 : b.js_val - a.js_val));
+  }else{
+    arr.sort((a, b) => a.number - b.number);
+  }
+  return arr;
+}
+
+function renderIndexTab(){
+  const day = state.race_day;
+  const empty = $("indexEmpty"), body = $("indexBody");
+  const qf = $("indexQuickFilter");
+  if(!day || !day.venues.length){
+    empty.style.display = "block"; body.style.display = "none";
+    if(qf) qf.innerHTML = "";
+    return;
+  }
+  const venue = currentVenue();
+  if(!venue){ empty.style.display = "block"; body.style.display = "none"; return; }
+  empty.style.display = "none"; body.style.display = "block";
+
+  const {rankS, rankA} = collectBestRaces(day);
+
+  // Quick filter button: 🔥 勝負レースのみ (2-pillar unique count)
+  if(qf){
+    let battleCount = 0;
+    day.venues.forEach((v) => (v.races || []).forEach((r) => {
+      const hasP = !!(r.pace_battle && r.pace_battle.grade === "S");
+      const hasB = !!(r.bounce_battle && r.bounce_battle.grade === "S");
+      if(hasP || hasB) battleCount++;
+    }));
+    qf.innerHTML = "";
+    const pbBtn = document.createElement("button");
+    pbBtn.className = "pick-filter-btn" + (battleCount > 0 ? "" : " dim");
+    pbBtn.textContent = "🔥 勝負レースのみ（" + battleCount + "R）";
+    pbBtn.addEventListener("click", () => {
+      picksFilter = "all";
+      switchTab("tab-picks");
+      renderPicksTab();
+    });
+    qf.appendChild(pbBtn);
+  }
+
+  const rc = $("raceChips");
+  rc.innerHTML = "";
+  venue.races.forEach((r) => {
+    const b = document.createElement("button");
+    const fetched = r.horses && r.horses.length > 0;
+    const pb = r.pace_battle || null;
+    const bb = r.bounce_battle || null;
+    const hasP = !!(pb && pb.grade === "S");
+    const hasB = !!(bb && bb.grade === "S");
+    let oneMark = "";
+    if(hasP && hasB){
+      oneMark = '<span class="rc-tag" title="🔥🔄W勝負">🔥🔄</span>';
+    }else if(hasP){
+      oneMark = '<span class="rc-tag" style="color:var(--orange)" title="' + esc(pb.label) + '">🔥</span>';
+    }else if(hasB){
+      oneMark = '<span class="rc-tag" style="color:var(--blue)" title="' + esc(bb.label) + '">🔄</span>';
+    }
+    b.className = "race-chip" + (r.race_no === selectedRace ? " on" : "") + (fetched ? "" : " faded") + (r.reliability === "none" ? " is-none" : "");
+    b.innerHTML = esc(r.race_no + "R") + oneMark;
+    b.title = (r.start_time ? r.start_time + "発走 " : "") + (r.title || "");
+    b.addEventListener("click", () => { selectedRace = r.race_no; render(); });
+    rc.appendChild(b);
+  });
+
+  if(sortMode === "ev" || sortMode === "course") sortMode = "index";
+  const pills = [["index","指数順"],["number","馬番順"],["popularity","人気順"],["ts","TS順"],["js","JS順"]];
+  const sp = $("sortPills");
+  sp.innerHTML = "";
+  pills.forEach(([mode, label]) => {
+    const b = document.createElement("button");
+    b.className = "pill" + (sortMode === mode ? " on" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { sortMode = mode; render(); });
+    sp.appendChild(b);
+  });
+  document.querySelectorAll("#modeToggle button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.imode === indexMode);
+  });
+
+  const race = venue.races.find((r) => r.race_no === selectedRace) || venue.races[0];
+  const box = $("raceCards");
+  box.innerHTML = "";
+  if(!race) return;
+  const card = document.createElement("div");
+  card.className = "card";
+  const horses = race.horses || [];
+
+  const surfLabel = race.surface ? (race.surface === "芝" ? "芝" : "ダ") : "";
+  const titleCond = [race.title || "", race.surface ? (race.surface + (race.distance || "") + "m") : ""].filter(Boolean).join(" ");
+  const pbR = race.pace_battle || null;
+  const bbR = race.bounce_battle || null;
+  const hasPbR = !!(pbR && pbR.grade === "S");
+  const hasBbR = !!(bbR && bbR.grade === "S");
+  let battleHeadHtml = "";
+  if(hasPbR){
+    battleHeadHtml += '<span class="badge badge-pb-S">' + esc(pbR.label) + '</span>';
+    if(pbR.wet_turf_boost) battleHeadHtml += '<span class="badge badge-wet-boost" title="芝・稍重〜不良で期待値上昇">☔道悪好機</span>';
+  }
+  if(hasBbR) battleHeadHtml += '<span class="badge badge-bb-S">' + esc(bbR.label) + '</span>';
+
+  const gStr = race.going || "";
+  const goingBadgeHtml = gStr
+    ? '<span class="badge ' + (gStr === "良" ? "badge-going-good" : (gStr === "稍重" ? "badge-going-yaya" : "badge-going-heavy")) + '">' + esc(gStr) + '</span>'
+    : "";
+
+  let head = '<div class="race-head-row"><h2>' + esc(venue.name) + race.race_no + "R" +
+    (race.start_time ? " " + esc(race.start_time) : "") +
+    battleHeadHtml +
+    (titleCond ? '<span class="race-title-inline">' + esc(titleCond) + '</span>' : "") +
+    goingBadgeHtml +
+    '</h2>' +
+    '<div class="race-acts">' +
+    (horses.length ? "" : '<button class="small" data-act="card">出馬表取得</button>') +
+    '<button class="small" data-act="odds">オッズ更新</button></div></div>';
+
+  // Row 2: Battle-only wide strip in pace/bounce modes (none in standard ability mode)
+  const renderWidePairsStrip = (titleTxt, extraBadge, ax, opps, promoted) => {
+    const po = race.pair_odds || null;
+    const wMap = po && po.wide ? po.wide : null;
+    const promoHtml = promoted ? '<span class="promo-note">※連闘馬を繰上済</span>' : '';
+    let s = '<div class="pace-wide-box"><div class="pace-wide-head">' +
+      '<span class="pace-wide-title">' + titleTxt + extraBadge + promoHtml + '</span>' +
+      '<button class="small" data-act="pair_odds">連系オッズ取得</button></div>' +
+      '<div class="pace-wide-pairs">';
+    opps.forEach((opp) => {
+      const pkey = Math.min(ax.number, opp.number) + "-" + Math.max(ax.number, opp.number);
+      const raw = wMap ? wMap[pkey] : null;
+      const fa = ax.result_finish, fb = opp.result_finish;
+      const hit = (fa >= 1 && fa <= 3 && fb >= 1 && fb <= 3);
+      const oddsTxt = (Array.isArray(raw) && raw.length >= 2)
+        ? '<span class="pace-wide-odds">（' + Number(raw[0]).toFixed(1) + '〜' + Number(raw[1]).toFixed(1) + '倍）</span>'
+        : '<span class="pace-wide-odds">（オッズ未取得）</span>';
+      s += '<span class="pace-wide-pair"><b>' + ax.number + ' ' + esc(ax.name) + '</b> － <b>' + opp.number + ' ' + esc(opp.name) + '</b>' +
+        oddsTxt + (hit ? '<span class="badge badge-hit">🎯的中</span>' : '') + '</span>';
+    });
+    return s + '</div></div>';
+  };
+
+  const horseByNum = new Map(horses.map((h) => [h.number, h]));
+  if(horses.length && race.reliability !== "none"){
+    if(indexMode === "pace"){
+      const reg = race.pace_regime || "";
+      const regCls = reg === "スロー" ? "badge-regime-slow" : (reg === "ハイ" ? "badge-regime-high" : "badge-regime-std");
+      const regBadge = reg ? '<span class="badge ' + regCls + '">' + esc(reg) + '</span>' : "";
+      if(hasPbR){
+        const pSorted = horses.filter((h) => h.pace_index != null).sort((a, b) => b.pace_index - a.pace_index);
+        const opps = (pbR.opp_numbers && pbR.opp_numbers.length)
+          ? pbR.opp_numbers.map((n) => horseByNum.get(n)).filter(Boolean)
+          : pSorted.slice(1, 3);
+        if(pSorted.length >= 2 && opps.length){
+          head += renderWidePairsStrip("展開ワイド（1位→2,3位）", regBadge, pSorted[0], opps, !!pbR.opp_promoted);
+        }
+      }else{
+        head += '<div style="margin-top:4px;font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:6px">' +
+          '<span>見送り（展開勝負対象外）</span>' + regBadge + '</div>';
+      }
+    }else if(indexMode === "bounce"){
+      if(hasBbR){
+        const bSorted = horses.filter((h) => h.bounce_index != null).sort((a, b) => b.bounce_index - a.bounce_index);
+        const opps = (bbR.opp_numbers && bbR.opp_numbers.length)
+          ? bbR.opp_numbers.map((n) => horseByNum.get(n)).filter(Boolean)
+          : bSorted.slice(1, 3);
+        if(bSorted.length >= 2 && opps.length){
+          head += renderWidePairsStrip("逆張りワイド（1位→2,3位）", "", bSorted[0], opps, !!bbR.opp_promoted);
+        }
+      }else if(bbR && bbR.heavy_turf_blocked){
+        head += '<div class="heavy-block-msg">⚠️ ' + esc(bbR.block_reason || "芝重・不良のため見送り") + '</div>';
+      }else{
+        head += '<div style="margin-top:4px;font-size:11.5px;color:var(--dim)">見送り（逆張り勝負対象外）</div>';
+      }
+    }
+  }
+
+  // Subtle 11px right-aligned meta line
+  const footMeta = [];
+  if(surfLabel) footMeta.push(surfLabel + (race.bias_reflected ? "バイアス反映済" : "バイアス未反映"));
+  if(race.odds_fetched_at) footMeta.push("オッズ:" + fmtTime(race.odds_fetched_at));
+  if(footMeta.length){
+    head += '<div class="race-foot-meta">' + esc(footMeta.join(" / ")) + '</div>';
+  }
+
+  if(horses.length){
+    const idxColLabel = indexMode === "pace" ? "展開指数" : (indexMode === "bounce" ? "逆張り指数" : "総合能力");
+    head += '<div class="horse-list-head">' +
+      '<span>馬番 / 馬名</span>' +
+      '<span class="hcol-c">' + idxColLabel + '</span>' +
+      '<span class="hcol-r">単勝オッズ</span>' +
+      '<span class="hcol-c">TS / JS</span>' +
+      '</div>';
+  }
+
+  card.innerHTML = head;
+  card.querySelectorAll("button[data-gtype]").forEach((b) => {
+    b.addEventListener("click", () => {
+      guideTypeOverride[race.race_id] = b.dataset.gtype;
+      renderIndexTab();
+    });
+  });
+  card.querySelectorAll("button[data-act]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      if(b.dataset.act === "pair_odds"){
+        b.textContent = "取得中...";
+        try{
+          const r = await api("/api/race/" + encodeURIComponent(race.race_id) + "/pair_odds", {
+            race_id: race.race_id,
+            label: venue.name + race.race_no + "R",
+          });
+          showToast(r.message, !r.ok);
+          await refreshState();
+        }catch(e){
+          showToast("連系オッズ取得中に通信エラーが発生しました", true);
+          b.disabled = false;
+          b.textContent = "連系オッズ取得";
+        }
+        return;
+      }
+      const ep = b.dataset.act === "card" ? "/api/refresh-race-card" : "/api/refresh-odds";
+      const r = await api(ep, {venue: venue.name, race_no: race.race_no});
+      showToast(r.message, !r.ok);
+      await refreshState();
+    });
+  });
+
+  if(!horses.length){
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "このレースの出馬表はまだ取得していません。";
+    card.appendChild(d);
+  }
+
+  // Identify top-3 horse numbers in current mode for subtle highlight
+  const modeVal = (h) => {
+    if(indexMode === "pace") return h.pace_index;
+    if(indexMode === "bounce") return h.bounce_index;
+    return h.ability_index != null ? h.ability_index : h.index;
+  };
+  const top3Nums = new Set(
+    horses
+      .filter((h) => modeVal(h) != null)
+      .sort((a, b) => modeVal(b) - modeVal(a))
+      .slice(0, 3)
+      .map((h) => h.number)
+  );
+
+  const fmtSignCell = (lbl, rank, val, reason) => {
+    if(!rank) return '<span class="sign-cell sign-na"><span class="sign-lbl">' + lbl + '</span> —</span>';
+    return '<span class="sign-cell sign-' + esc(rank) + '" title="' + esc(reason || (lbl === "TS" ? "コース相関" : "騎手条件")) + '">' +
+      '<span class="sign-lbl">' + lbl + '</span>' + esc(rank) + ' ' + Number(val).toFixed(2) + '</span>';
+  };
+
+  sortHorses(horses).forEach((h) => {
+    const row = document.createElement("div");
+    row.className = "horse";
+
+    // Critical tags only
+    let tagsHtml = finishBadge(h.result_finish);
+    if(h.sign_danger) tagsHtml += '<span class="badge badge-sign-danger" title="1〜3人気（または5倍以下）でTS=E（芝はJS=Eも含む）">⚠️危険</span>';
+    if(h.js_turf_long_hole){
+      tagsHtml += '<span class="badge badge-js-long-hole" title="芝1800m超 × 7番人気以下 × JS1位(S)（単勝スパイス枠）">🎯芝長JS穴</span>';
+    }else if(h.js_turf_s){
+      tagsHtml += '<span class="badge badge-js-turf-s" title="芝×騎手JSランクS">🎯芝JS</span>';
+    }
+    if(h.bomb_hole) tagsHtml += '<span class="badge badge-bomb" title="' + esc(h.bomb_reason || "得意条件戻り") + '">💣爆穴</span>';
+    if(indexMode === "bounce" && h.bounce_tags && h.bounce_tags.length){
+      h.bounce_tags.forEach((tg) => {
+        tagsHtml += '<span class="badge badge-bounce-tag">' + esc(tg) + '</span>';
+      });
+    }
+    const killTips = {
+      "7歳+": "7歳以上（年齢割引・消し目安）",
+      "連闘": "前走から9日以内（連闘）",
+      "中1週": "芝で前走から10〜14日（中1週）",
+      "ダ混合牝": "ダート牡馬混合戦の牝馬",
+      "芝⇄ダ": "前走から芝⇔ダート替わり",
+      "斤増+3": "前走から斤量+3.0kg以上増加",
+      "重外枠": "芝・重不良の外枠（統計的に不利）",
+    };
+    (h.kill_tags || []).forEach((kt) => {
+      tagsHtml += '<span class="badge badge-kill" title="' + esc(killTips[kt] || kt) + '">' + esc(kt) + '</span>';
+    });
+
+    // Quiet sub-info line (jockey, weight, and subtle text notes in pace mode)
+    const subParts = [];
+    const jkWt = [h.jockey || "", h.weight ? h.weight + "kg" : ""].filter(Boolean).join(" ");
+    if(jkWt) subParts.push('<span>' + esc(jkWt) + '</span>');
+    if(indexMode === "pace" && h.pace_tags && h.pace_tags.length){
+      h.pace_tags.forEach((tg) => {
+        const negCls = tg === "芝ダ替" ? " neg" : "";
+        subParts.push('<span class="h-note-tag' + negCls + '">' + esc(tg) + '</span>');
+      });
+    }
+
+    // Main index block (clean single number — no AI% or EV sub-lines)
+    const mv = modeVal(h);
+    const isTop3 = top3Nums.has(h.number);
+    const top3Cls = isTop3
+      ? (indexMode === "pace" ? " top3-pace" : (indexMode === "bounce" ? " top3-bounce" : " top3"))
+      : "";
+    const idxBlock = '<div class="h-idx"><span class="h-idx-val' + top3Cls + '">' +
+      (mv != null ? Number(mv).toFixed(1) : "—") + '</span></div>';
+
+    // Odds block (clean single line — no EV sub-line)
+    const oddsMain = (race.odds_announced && h.odds != null)
+      ? '<span>' + esc(h.odds) + '倍 <span class="h-odds-pop">(' + (h.popularity || "—") + '人)</span></span>'
+      : '<span class="dim">未発表</span>';
+    const oddsBlock = '<div class="h-odds">' + oddsMain + '</div>';
+
+    // Fixed-width TS / JS block
+    const signsBlock = '<div class="h-signs">' +
+      fmtSignCell("TS", h.ts_rank, h.ts_val, h.ts_reason) +
+      fmtSignCell("JS", h.js_rank, h.js_val, h.js_reason) +
+      '</div>';
+
+    const gridHtml = '<div class="horse-grid">' +
+      '<div class="h-left">' + umabanBadge(h.frame, h.number) +
+      '<div class="h-info"><div class="h-name-row"><span class="horse-name">' + esc(h.name) + '</span>' + tagsHtml + '</div>' +
+      (subParts.length ? '<div class="h-sub">' + subParts.join("") + '</div>' : '') +
+      '</div></div>' +
+      idxBlock + oddsBlock + signsBlock + '</div>';
+
+    let past = "";
+    if(h.past_runs && h.past_runs.length){
+      past = '<div class="past"><table><tr><th>日付</th><th>場</th><th>距離</th><th>着順</th><th>頭数</th><th>人気</th><th>着差</th></tr>';
+      h.past_runs.forEach((pr) => {
+        past += "<tr><td>" + esc(pr.date || "—") + "</td><td>" + esc(pr.venue || "—") +
+          "</td><td>" + (pr.distance ? pr.distance + esc(pr.surface || "") : "—") +
+          "</td><td>" + (pr.finish != null ? pr.finish + "着" : "—") +
+          "</td><td>" + (pr.field_size || "—") + "</td><td>" +
+          (pr.popularity != null ? pr.popularity + "人気" : "—") + "</td><td>" +
+          (pr.margin_sec != null ? pr.margin_sec.toFixed(2) + "秒" : "—") + "</td></tr>";
+      });
+      past += "</table></div>";
+    }else{
+      past = '<div class="past">過去走データなし</div>';
+    }
+    row.innerHTML = gridHtml + past;
+    row.addEventListener("click", (ev) => {
+      if(ev.target.tagName === "BUTTON") return;
+      const p = row.querySelector(".past");
+      if(p) p.classList.toggle("on");
+    });
+    card.appendChild(row);
+  });
+  box.appendChild(card);
+}
+
+function renderValueTab(){
+  const day = state.race_day;
+
+  // 🎯 芝長距離JS単勝穴 section at top of Value tab
+  const spiceEl = $("turfLongSpice");
+  if(spiceEl){
+    const spiceItems = [];
+    if(day && day.venues){
+      day.venues.forEach((v, vi) => {
+        (v.races || []).forEach((r) => {
+          (r.horses || []).forEach((h) => {
+            if(h.js_turf_long_hole){
+              const m = parseStartMin(r.start_time);
+              spiceItems.push({venue: v.name, vi, race: r, horse: h, startMin: m == null ? 9999 : m});
+            }
+          });
+        });
+      });
+      spiceItems.sort((a, b) => (a.startMin - b.startMin) || (a.vi - b.vi) || (a.race.race_no - b.race.race_no));
+    }
+    spiceEl.innerHTML = "";
+    const sec = document.createElement("div");
+    sec.className = "spice-sec";
+    sec.innerHTML = '<h3>🎯 芝長距離JS単勝穴（芝1800m超 × 7人気以下 × JS1位S）</h3>';
+    if(!spiceItems.length){
+      const p = document.createElement("div");
+      p.className = "dim small";
+      p.textContent = "本日の該当なし";
+      sec.appendChild(p);
+    }else{
+      spiceItems.forEach((it) => {
+        const r = it.race, h = it.horse;
+        const c = document.createElement("div");
+        c.className = "spice-card";
+        const oddsStr = (r.odds_announced && h.odds != null)
+          ? esc(h.odds) + "倍（" + (h.popularity || "—") + "人気）"
+          : "未発表";
+        c.innerHTML =
+          '<div class="pick-l1">' +
+            '<span class="badge badge-js-long-hole">🎯芝長JS穴</span>' +
+            '<b>' + esc(it.venue) + r.race_no + 'R</b>' +
+            (r.start_time ? '<span class="dim">' + esc(r.start_time) + '</span>' : '') +
+            '<span>' + esc(r.title || "") + '（' + esc(r.surface || "") + (r.distance || "") + 'm）</span>' +
+          '</div>' +
+          '<div class="pick-l2">' +
+            umabanBadge(h.frame, h.number) +
+            '<b>' + esc(h.name) + '</b>' + finishBadge(h.result_finish) +
+            '<span class="dim small">（' + esc(h.jockey || "") + '）</span>' +
+            '<span>' + oddsStr + '</span>' +
+            '<span class="sign-cell sign-S" style="display:inline-flex">JS ' + esc(h.js_rank) + ' ' + Number(h.js_val).toFixed(2) + '</span>' +
+          '</div>';
+        c.addEventListener("click", () => {
+          selectedVenue = it.venue;
+          selectedRace = r.race_no;
+          switchTab("tab-index");
+          render();
+          window.scrollTo({top: 0, behavior: "smooth"});
+        });
+        sec.appendChild(c);
+      });
+    }
+    spiceEl.appendChild(sec);
+  }
+
+  const box = $("venueDayBtns");
+  box.innerHTML = "";
+  const venues = day ? day.venues : state.venues;
+  venues.forEach((v) => {
+    const b = document.createElement("button");
+    b.className = "small";
+    b.textContent = v.name + " 1日分一気に取得";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      const r = await api("/api/refresh-venue-day", {venue: v.name});
+      showToast(r.message, !r.ok);
+      startPolling();
+      await refreshState();
+    });
+    box.appendChild(b);
+  });
+  $("unannouncedNote").style.display = state.unannounced_odds_exists ? "block" : "none";
+  const list = $("valueList"), empty = $("valueEmpty");
+  const vals = state.value_horses || [];
+  if(!vals.length){ empty.style.display = "block"; list.innerHTML = ""; return; }
+  empty.style.display = "none";
+  list.innerHTML = vals.slice(0, 80).map((v) =>
+    '<div class="value-row"><span><b>' + esc(v.venue) + v.race_no + "R</b> " +
+    (v.start_time ? esc(v.start_time) + " " : "") + "</span>" +
+    "<span><b>" + v.number + "番 " + esc(v.name) + "</b> " + finishBadge(v.result_finish) + "</span>" +
+    "<span>" + esc(v.jockey || "") + "</span>" +
+    "<span>" + (v.popularity || "—") + "人気</span>" +
+    "<span>AI " + (v.ai_win_rate * 100).toFixed(1) + "%</span>" +
+    '<span class="' + (v.ev >= 1 ? "ev-high" : "") + '">EV ' + v.ev.toFixed(2) + "</span>" +
+    "<span>" + esc(v.odds) + "倍</span>" +
+    (v.hole ? '<span class="badge badge-hole">穴</span>' : "") + "</div>"
+  ).join("");
+}
+
+const SEASON_BABA_BIAS = {
+  "冬": {
+    label: "冬(12-2月)",
+    "芝": {
+      "良": "先行優位(4角前62%)・大型500kg+有利／小型450kg未満割引",
+      "稍重": "⚠️冬芝稍重は波乱ゾーン(7人~勝20%)・外枠＆大型500kg+有利・前残り(71%)・🔥芝JS好機",
+      "重・不良": "1人気複勝48%へ低下・内〜中枠＆中団寄り・🔄逆張り自動見送り／🔥芝JS好機",
+    },
+    "ダ": {
+      "良": "標準決着・大型500kg+有利／小型450kg未満割引",
+      "稍重": "内枠不利(AE0.82)・外枠＆大型500kg+有利",
+      "重・不良": "超前残り(4角前79%)・内枠＆大型500kg+有利・地力重視",
+    },
+  },
+  "春": {
+    label: "春(3-5月)",
+    "芝": {
+      "良": "標準〜やや差し届く・大型500kg+やや有利",
+      "稍重": "1人気安定(勝35%)・外枠有利(AE1.12)・🔥芝JS好機",
+      "重・不良": "1人気勝24%へ低下・内枠有利(AE1.11)／外枠割引(0.90)・中団差し優位",
+    },
+    "ダ": {
+      "良": "標準決着・外枠やや有利",
+      "稍重": "1人気安定(勝37%)・外枠やや有利",
+      "重・不良": "超前残り(4角前80%)・内〜中枠＆大型500kg+有利／外枠割引",
+    },
+  },
+  "夏": {
+    label: "夏(6-8月)",
+    "芝": {
+      "良": "先行優位(4角前62%)・1人気堅実(勝35%)",
+      "稍重": "荒れにくい(1人気勝38%)・先行＆外枠有利・小型馬も好走",
+      "重・不良": "外差し＆小型450kg未満有利(上り3位内勝84%・後方AE1.75)",
+    },
+    "ダ": {
+      "良": "先行有利(4角前78%)・外枠やや有利",
+      "稍重": "外枠有利(AE1.20)／内枠不利(0.75)",
+      "重・不良": "内枠逆転(AE1.15)・差しも届く(後方AE1.29)",
+    },
+  },
+  "秋": {
+    label: "秋(9-11月)",
+    "芝": {
+      "良": "年間で最も差しが届く(4角前52%・中団AE1.08)",
+      "稍重": "波乱寄り(1人気勝27%)・内枠＆中団有利",
+      "重・不良": "大荒れ注意(1人気勝23%)・内〜中枠圧勝／外枠厳禁(AE0.59)",
+    },
+    "ダ": {
+      "良": "標準決着",
+      "稍重": "年間最堅(1人気勝42%・複70%)・外枠有利／内枠不利",
+      "重・不良": "人気通り堅め(1人気勝38%)・中団〜外枠やや有利",
+    },
+  },
+};
+
+const WINTER_VENUE_MEMO = {
+  "中山": "芝道悪＝内前極端(4角前82%) ／ ダ道悪＝外前極端(4角前90%・1人勝40%)",
+  "東京": "芝良＝内枠圧勝(内1.16 vs 外0.71) ／ ダ良＝1人勝43%・ダ道悪＝内差し浮上",
+  "京都": "芝道悪＝外枠有利(1.21) ／ ダ道悪＝内枠厳禁(0.61)・外前81%",
+  "阪神": "芝＝良/道悪とも全国一堅い(1人勝40〜44%) ／ ダ道悪＝外枠有利(1.15)",
+  "中京": "芝道悪＝波乱＆内枠浮上(1.07) ／ ダ良＝内枠有利(1.24)・ダ道悪＝1人勝41%",
+  "小倉": "芝道悪＝冬最大の波乱場(1人勝24%・外1.18) ／ ダ道悪＝前残り85%",
+};
+
+function getSeasonKey(dateStr){
+  const m = String(dateStr || "").match(/^\d{4}-(\d{2})-/);
+  const mo = m ? parseInt(m[1], 10) : (new Date().getMonth() + 1);
+  if(mo === 12 || mo === 1 || mo === 2) return "冬";
+  if(mo >= 3 && mo <= 5) return "春";
+  if(mo >= 6 && mo <= 8) return "夏";
+  return "秋";
+}
+
+function mapGoingBucket(g){
+  if(!g) return null;
+  if(g === "良") return "良";
+  if(g === "稍重" || g === "稍") return "稍重";
+  if(g === "重" || g === "不良" || g === "不") return "重・不良";
+  return null;
+}
+
+function renderWeatherTab(){
+  const grid = $("wxGrid");
+  const wx = state.weather, baba = state.baba;
+  const activeDate = (state.race_day && state.race_day.date) || (baba && baba.target_date) || todayJstStr();
+  const seasonKey = getSeasonKey(activeDate);
+  const seasonInfo = SEASON_BABA_BIAS[seasonKey];
+
+  $("wxFetchedAt").textContent =
+    (wx ? "天気: " + fmtTime(wx.fetched_at) + " / " : "天気: 未取得 / ") +
+    (baba ? "馬場: " + fmtTime(baba.fetched_at) : "馬場: 未取得");
+  grid.innerHTML = "";
+  state.venues.forEach((v) => {
+    const w = wx && wx.venues ? wx.venues[v.name] : null;
+    const b = baba && baba.venues ? baba.venues[v.name] : null;
+    const card = document.createElement("div");
+    card.className = "wx-card";
+    let html = "<h3>" + esc(v.name) + "</h3>";
+    if(w){
+      html += "<div>" + esc(w.label) + " " + (w.temp != null ? w.temp + "℃" : "") + "</div>" +
+        '<div class="dim small">最高 ' + (w.temp_max != null ? w.temp_max + "℃" : "—") +
+        " / 最低 " + (w.temp_min != null ? w.temp_min + "℃" : "—") +
+        "<br>降水 " + (w.precip_prob != null ? w.precip_prob + "%" : "—") +
+        " 風 " + (w.wind != null ? w.wind + "m/s" : "—") + "</div>";
+    }else{
+      html += '<div class="dim">天気：未取得</div>';
+    }
+    if(b){
+      html += '<div style="margin-top:4px">芝：' + esc(b.turf || "—") + " ダ：" + esc(b.dirt || "—") + "</div>";
+    }else{
+      html += '<div class="dim" style="margin-top:4px">馬場：未発表</div>';
+    }
+
+    if(b && (b.turf || b.dirt) && seasonInfo){
+      const lines = [];
+      const tb = mapGoingBucket(b.turf);
+      if(tb && seasonInfo["芝"][tb]){
+        const isWet = tb !== "良";
+        lines.push('<div class="bias-line' + (isWet ? " wet" : "") + '"><b>芝[' + esc(b.turf) + ']：</b>' + esc(seasonInfo["芝"][tb]) + '</div>');
+      }
+      const dbk = mapGoingBucket(b.dirt);
+      if(dbk && seasonInfo["ダ"][dbk]){
+        const isWet = dbk !== "良";
+        lines.push('<div class="bias-line' + (isWet ? " wet" : "") + '"><b>ダ[' + esc(b.dirt) + ']：</b>' + esc(seasonInfo["ダ"][dbk]) + '</div>');
+      }
+      if(seasonKey === "冬" && WINTER_VENUE_MEMO[v.name]){
+        lines.push('<div class="bias-line venue-note"><b>' + esc(v.name) + 'メモ：</b>' + esc(WINTER_VENUE_MEMO[v.name]) + '</div>');
+      }
+      if(lines.length){
+        html += '<div class="bias-memo"><div class="bias-memo-head">📌 ' + esc(seasonInfo.label) + 'バイアス</div>' +
+          lines.join("") + '</div>';
+      }
+    }
+
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+function renderDiag(){
+  const body = $("diagBody");
+  const sum = state.diag_summary || {};
+  let html = "<table><tr><th>取得元</th><th>最終試行</th><th>最終成功</th><th>状態</th></tr>";
+  Object.keys(sum).forEach((src) => {
+    const s = sum[src];
+    html += "<tr><td>" + esc(src) + "</td><td>" + fmtTime(s.last_try) + "</td><td>" +
+      fmtTime(s.last_ok) + "</td><td>" + (s.last_status != null ? "HTTP " + s.last_status : "—") + "</td></tr>";
+  });
+  html += "</table>";
+  const logs = state.diagnostics || [];
+  if(logs.length){
+    html += '<div style="margin-top:8px">試行ログ（直近' + logs.length + '件）</div><table>' +
+      "<tr><th>時刻</th><th>取得元</th><th>対象</th><th>状態</th><th>件数</th><th>結果</th></tr>";
+    logs.slice().reverse().forEach((d) => {
+      html += "<tr><td>" + esc(fmtTime(d.at)) + "</td><td>" + esc(d.source) + "</td><td>" + esc(d.label) +
+        "</td><td>" + (d.status != null ? "HTTP " + d.status : "—") + "</td><td>" +
+        (d.count != null ? d.count : "—") + "</td><td class='" + (d.ok ? "ok" : "ng") + "'>" +
+        (d.ok ? "成功" : "失敗") + (d.message ? " " + esc(d.message) : "") + "</td></tr>";
+    });
+    html += "</table>";
+  }
+  body.innerHTML = html;
+}
+
+$("btnFetchResults").addEventListener("click", async () => {
+  const btn = $("btnFetchResults");
+  btn.disabled = true;
+  btn.textContent = "結果取得中...";
+  try{
+    const r = await api("/api/fetch_all_results");
+    showToast(r.message || "結果取得が完了しました", !r.ok);
+    await refreshState();
+  }catch(e){
+    showToast("結果取得中に通信エラーが発生しました", true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "🏁 結果一括取得";
+  }
+});
+$("btnRefreshAll").addEventListener("click", async () => {
+  const r = await api("/api/refresh-all"); showToast(r.message, !r.ok); startPolling(); await refreshState();
+});
+$("btnPrevDay").addEventListener("click", async () => {
+  const r = await api("/api/switch-prev-day"); showToast(r.message, !r.ok); await refreshState();
+});
+$("btnNextDay").addEventListener("click", async () => {
+  const r = await api("/api/switch-next-day"); showToast(r.message, !r.ok); await refreshState();
+});
+$("btnWeather").addEventListener("click", async () => {
+  const r = await api("/api/refresh-weather"); showToast(r.message, !r.ok); await refreshState();
+});
+$("btnBaba").addEventListener("click", async () => {
+  const r = await api("/api/refresh-baba"); showToast(r.message, !r.ok); await refreshState();
+});
+$("btnResults").addEventListener("click", async () => {
+  $("testResult").textContent = "当日バイアス用確定結果を取得中…";
+  const r = await api("/api/refresh-results");
+  $("testResult").textContent = r.message || "";
+  showToast(r.message, !r.ok);
+  await refreshState();
+});
+$("btnTestJbis").addEventListener("click", async () => {
+  $("testResult").textContent = "JBIS疎通テストを実行中…";
+  const r = await api("/api/test-jbis");
+  $("testResult").textContent = "JBIS疎通テスト: " + (r.message || "");
+  showToast("JBIS: " + (r.message || ""), !r.ok);
+  await refreshState();
+});
+
+document.querySelectorAll("#modeToggle button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const next = b.dataset.imode;
+    if(next === indexMode) return;
+    indexMode = next;
+    sortMode = "index";
+    renderIndexTab();
+  });
+});
+
+$("btnHelp").addEventListener("click", () => $("helpModal").classList.add("on"));
+$("btnHelpClose").addEventListener("click", () => $("helpModal").classList.remove("on"));
+$("helpModal").addEventListener("click", (ev) => {
+  if(ev.target === $("helpModal")) $("helpModal").classList.remove("on");
+});
+
+refreshState();
+</script>
+</body>
+</html>
