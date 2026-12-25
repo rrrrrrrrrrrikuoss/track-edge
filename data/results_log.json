@@ -1,0 +1,554 @@
+{
+  "days": {
+    "2026-12-26": {
+      "updated_at": "2026-12-26T08:03:13+09:00",
+      "baba": {
+        "中山": {
+          "turf": "重",
+          "dirt": "重",
+          "cushion": null,
+          "moistureTurf": null,
+          "moistureDirt": null
+        },
+        "阪神": {
+          "turf": "稍重",
+          "dirt": "重",
+          "cushion": null,
+          "moistureTurf": null,
+          "moistureDirt": null
+        }
+      },
+      "races": {
+        "202606050704": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202606050704",
+            "venue": "中山",
+            "race_no": 4,
+            "title": "2歳未勝利",
+            "surface": "芝",
+            "distance": 2000,
+            "going": "重",
+            "field_size": 18,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "js_pace",
+            "tags": [
+              "道悪ブースト"
+            ],
+            "axis": {
+              "horse_no": 4,
+              "horse_name": "ラニアケア",
+              "jockey": "ルメ-",
+              "pop": 1,
+              "win_odds": 3.4,
+              "gate_ratio": 0.2222,
+              "ability": 70.1,
+              "pace": 68.9,
+              "contrarian": 59.3,
+              "ts_rank": "A",
+              "ts_val": 1.42,
+              "js_rank": "A",
+              "js_val": 1.17,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "2-4",
+                "horses": [
+                  2,
+                  4
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "4-14",
+                "horses": [
+                  4,
+                  14
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "js_pace",
+              "tags": [
+                "道悪ブースト"
+              ],
+              "axis": {
+                "horse_no": 4,
+                "horse_name": "ラニアケア",
+                "jockey": "ルメ-",
+                "pop": 1,
+                "win_odds": 3.4,
+                "gate_ratio": 0.2222,
+                "ability": 70.1,
+                "pace": 68.9,
+                "contrarian": 59.3,
+                "ts_rank": "A",
+                "ts_val": 1.42,
+                "js_rank": "A",
+                "js_val": 1.17,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "2-4",
+                  "horses": [
+                    2,
+                    4
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "4-14",
+                  "horses": [
+                    4,
+                    14
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        },
+        "202606050707": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202606050707",
+            "venue": "中山",
+            "race_no": 7,
+            "title": "3歳以上1勝クラス",
+            "surface": "芝",
+            "distance": 2200,
+            "going": "重",
+            "field_size": 18,
+            "pace_regime": "標準"
+          },
+          "pick": {
+            "strategy": "long_js_hole",
+            "tags": [
+              "芝1800m超",
+              "JS1位穴"
+            ],
+            "axis": {
+              "horse_no": 11,
+              "horse_name": "ヴィジョンメ-カ-",
+              "jockey": "津村",
+              "pop": 9,
+              "win_odds": 23.3,
+              "gate_ratio": 0.6111,
+              "ability": 55.4,
+              "pace": 54.7,
+              "contrarian": 73.0,
+              "ts_rank": "A",
+              "ts_val": 1.32,
+              "js_rank": "S",
+              "js_val": 1.18,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "win",
+                "key": "11",
+                "horses": [
+                  11
+                ],
+                "pre_odds": 23.3
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "long_js_hole",
+              "tags": [
+                "芝1800m超",
+                "JS1位穴"
+              ],
+              "axis": {
+                "horse_no": 11,
+                "horse_name": "ヴィジョンメ-カ-",
+                "jockey": "津村",
+                "pop": 9,
+                "win_odds": 23.3,
+                "gate_ratio": 0.6111,
+                "ability": 55.4,
+                "pace": 54.7,
+                "contrarian": 73.0,
+                "ts_rank": "A",
+                "ts_val": 1.32,
+                "js_rank": "S",
+                "js_val": 1.18,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "win",
+                  "key": "11",
+                  "horses": [
+                    11
+                  ],
+                  "pre_odds": 23.3
+                }
+              ]
+            },
+            {
+              "strategy": "skipped_heavy_contrarian",
+              "tags": [
+                "芝重のため見送り（重・不良は逆張り不向き）"
+              ],
+              "axis": {
+                "horse_no": 11,
+                "horse_name": "ヴィジョンメ-カ-",
+                "jockey": "津村",
+                "pop": 9,
+                "win_odds": 23.3,
+                "gate_ratio": 0.6111,
+                "ability": 55.4,
+                "pace": 54.7,
+                "contrarian": 73.0,
+                "ts_rank": "A",
+                "ts_val": 1.32,
+                "js_rank": "S",
+                "js_val": 1.18,
+                "kill_tags": []
+              },
+              "bets": []
+            }
+          ]
+        },
+        "202606050712": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202606050712",
+            "venue": "中山",
+            "race_no": 12,
+            "title": "グレイトフル",
+            "surface": "芝",
+            "distance": 2500,
+            "going": "重",
+            "field_size": 16,
+            "pace_regime": "標準"
+          },
+          "pick": {
+            "strategy": "js_pace",
+            "tags": [
+              "道悪ブースト",
+              "重外枠"
+            ],
+            "axis": {
+              "horse_no": 15,
+              "horse_name": "ノラリクラリ",
+              "jockey": "佐々木",
+              "pop": 10,
+              "win_odds": 21.8,
+              "gate_ratio": 0.9375,
+              "ability": 60.2,
+              "pace": 70.5,
+              "contrarian": 57.9,
+              "ts_rank": "A",
+              "ts_val": 1.37,
+              "js_rank": "A",
+              "js_val": 1.14,
+              "kill_tags": [
+                "重外枠"
+              ]
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "15-16",
+                "horses": [
+                  15,
+                  16
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "3-15",
+                "horses": [
+                  3,
+                  15
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "js_pace",
+              "tags": [
+                "道悪ブースト",
+                "重外枠"
+              ],
+              "axis": {
+                "horse_no": 15,
+                "horse_name": "ノラリクラリ",
+                "jockey": "佐々木",
+                "pop": 10,
+                "win_odds": 21.8,
+                "gate_ratio": 0.9375,
+                "ability": 60.2,
+                "pace": 70.5,
+                "contrarian": 57.9,
+                "ts_rank": "A",
+                "ts_val": 1.37,
+                "js_rank": "A",
+                "js_val": 1.14,
+                "kill_tags": [
+                  "重外枠"
+                ]
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "15-16",
+                  "horses": [
+                    15,
+                    16
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "3-15",
+                  "horses": [
+                    3,
+                    15
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            },
+            {
+              "strategy": "skipped_heavy_contrarian",
+              "tags": [
+                "芝重のため見送り（重・不良は逆張り不向き）",
+                "重外枠"
+              ],
+              "axis": {
+                "horse_no": 12,
+                "horse_name": "サトノパトリオット",
+                "jockey": "ルメ-",
+                "pop": 7,
+                "win_odds": 13.0,
+                "gate_ratio": 0.75,
+                "ability": 62.3,
+                "pace": 52.4,
+                "contrarian": 63.3,
+                "ts_rank": "B",
+                "ts_val": 1.3,
+                "js_rank": "B",
+                "js_val": 1.03,
+                "kill_tags": [
+                  "重外枠"
+                ]
+              },
+              "bets": []
+            }
+          ]
+        },
+        "202609050702": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202609050702",
+            "venue": "阪神",
+            "race_no": 2,
+            "title": "2歳未勝利",
+            "surface": "芝",
+            "distance": 1600,
+            "going": "稍重",
+            "field_size": 18,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "contrarian",
+            "tags": [],
+            "axis": {
+              "horse_no": 11,
+              "horse_name": "ル-ジュラボルタ",
+              "jockey": "斎藤",
+              "pop": 8,
+              "win_odds": 31.6,
+              "gate_ratio": 0.6111,
+              "ability": 54.7,
+              "pace": 55.3,
+              "contrarian": 66.0,
+              "ts_rank": "A",
+              "ts_val": 1.34,
+              "js_rank": "C",
+              "js_val": 0.85,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "11-18",
+                "horses": [
+                  11,
+                  18
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "3-11",
+                "horses": [
+                  3,
+                  11
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "contrarian",
+              "tags": [],
+              "axis": {
+                "horse_no": 11,
+                "horse_name": "ル-ジュラボルタ",
+                "jockey": "斎藤",
+                "pop": 8,
+                "win_odds": 31.6,
+                "gate_ratio": 0.6111,
+                "ability": 54.7,
+                "pace": 55.3,
+                "contrarian": 66.0,
+                "ts_rank": "A",
+                "ts_val": 1.34,
+                "js_rank": "C",
+                "js_val": 0.85,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "11-18",
+                  "horses": [
+                    11,
+                    18
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "3-11",
+                  "horses": [
+                    3,
+                    11
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        },
+        "202609050712": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202609050712",
+            "venue": "阪神",
+            "race_no": 12,
+            "title": "3歳以上1勝クラス",
+            "surface": "芝",
+            "distance": 1800,
+            "going": "稍重",
+            "field_size": 17,
+            "pace_regime": "標準"
+          },
+          "pick": {
+            "strategy": "contrarian",
+            "tags": [],
+            "axis": {
+              "horse_no": 2,
+              "horse_name": "ノンブルド-ル",
+              "jockey": "マ-カ",
+              "pop": 6,
+              "win_odds": 15.9,
+              "gate_ratio": 0.1176,
+              "ability": 66.6,
+              "pace": 63.5,
+              "contrarian": 70.8,
+              "ts_rank": "A",
+              "ts_val": 1.38,
+              "js_rank": "A",
+              "js_val": 1.08,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "2-10",
+                "horses": [
+                  2,
+                  10
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "2-14",
+                "horses": [
+                  2,
+                  14
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "contrarian",
+              "tags": [],
+              "axis": {
+                "horse_no": 2,
+                "horse_name": "ノンブルド-ル",
+                "jockey": "マ-カ",
+                "pop": 6,
+                "win_odds": 15.9,
+                "gate_ratio": 0.1176,
+                "ability": 66.6,
+                "pace": 63.5,
+                "contrarian": 70.8,
+                "ts_rank": "A",
+                "ts_val": 1.38,
+                "js_rank": "A",
+                "js_val": 1.08,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "2-10",
+                  "horses": [
+                    2,
+                    10
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "2-14",
+                  "horses": [
+                    2,
+                    14
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
