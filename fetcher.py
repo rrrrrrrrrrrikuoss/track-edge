@@ -25,6 +25,7 @@ import parser
 BACKOFF_MS = 20 * 60 * 1000
 TIMEOUT_SEC = 30
 BULK_BUDGET_SEC = 900
+JST = dt.timezone(dt.timedelta(hours=9))
 
 NK_HOST = "race.netkeiba.com"
 OM_HOST = "api.open-meteo.com"
@@ -145,12 +146,15 @@ def refresh_weather() -> dict[str, Any]:
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
         "forecast_days": 1, "timezone": "Asia/Tokyo",
     }
+    has_cache = bool(db.kv_get("weather"))
+    cache_note = "（既存キャッシュ維持）" if has_cache else "（キャッシュなし・続行）"
     try:
         resp = requests.get(url, params=params, timeout=TIMEOUT_SEC)
         if resp.status_code != 200:
-            msg = f"Open-Meteo HTTP {resp.status_code}" + ("（日次上限）" if resp.status_code == 429 else "")
+            suffix = "（日次上限）" if resp.status_code == 429 else ""
+            msg = f"Open-Meteo HTTP {resp.status_code}{suffix}{cache_note}"
             db.add_diagnostic("open_meteo", "全10場天気", status=resp.status_code, charset="utf-8", count=0, ok=False, message=msg)
-            return {"ok": False, "message": msg}
+            return {"ok": False, "warning": True, "cached": has_cache, "status": resp.status_code, "message": msg}
         data = resp.json()
         items = data if isinstance(data, list) else [data]
         venues = {}
@@ -166,11 +170,14 @@ def refresh_weather() -> dict[str, Any]:
             }
         db.kv_set("weather", {"fetchedAt": db.now_ms(), "venues": venues})
         db.add_diagnostic("open_meteo", "全10場天気", status=200, charset="utf-8", count=len(venues), ok=True, message="OK")
-        return {"ok": True, "message": f"天気更新完了（{len(venues)}場）"}
+        return {"ok": True, "warning": False, "cached": False, "status": 200, "message": f"天気更新完了（{len(venues)}場）"}
     except Exception as exc:
-        msg = f"天気取得エラー: {exc}"
-        db.add_diagnostic("open_meteo", "全10場天気", status=None, ok=False, message=msg)
-        return {"ok": False, "message": msg}
+        msg = f"天気取得エラー: {exc}{cache_note}"
+        try:
+            db.add_diagnostic("open_meteo", "全10場天気", status=None, ok=False, message=msg)
+        except Exception:
+            pass
+        return {"ok": False, "warning": True, "cached": has_cache, "status": None, "message": msg}
 
 
 def fetch_available_dates(anchor_ymd: str = "") -> dict[str, Any]:
@@ -517,17 +524,25 @@ def fetch_pair_odds(race_id: str, label_prefix: str = "") -> dict[str, Any]:
     }
 
 
-def refresh_results_for_bias(max_races: int = 5) -> dict[str, Any]:
+def refresh_results_for_bias(max_races: int = 5, require_payouts: bool = False) -> dict[str, Any]:
     rd = db.kv_get("race_day")
     if not rd or not rd.get("date"):
         return {"ok": True, "fetched": 0}
     date_str = rd["date"]
-    now = dt.datetime.now()
+    now = dt.datetime.now(JST).replace(tzinfo=None)
     if date_str > now.strftime("%Y-%m-%d"):
         return {"ok": True, "fetched": 0}
 
     results = db.kv_get(f"results:{date_str}", default=[])
-    done_keys = {(r["venue"], int(r["raceNo"])) for r in results if len(r.get("finishes") or []) >= 3}
+    done_keys: set[tuple[str, int]] = set()
+    for r in results:
+        if len(r.get("finishes") or []) < 3:
+            continue
+        if require_payouts:
+            p = r.get("payouts")
+            if not (isinstance(p, dict) and (p.get("win") or p.get("place") or p.get("wide"))):
+                continue
+        done_keys.add((r["venue"], int(r["raceNo"])))
     fetched = 0
 
     for v in rd.get("venues", []):
@@ -550,10 +565,21 @@ def refresh_results_for_bias(max_races: int = 5) -> dict[str, Any]:
             if res.get("blocked"):
                 return {"ok": False, "blocked": True, "fetched": fetched, "message": res["message"]}
             if res["ok"]:
-                fins = parser.parse_nk_result(res["text"])["finishes"]
+                parsed_res = parser.parse_nk_result(res["text"])
+                fins = parsed_res["finishes"]
+                payouts = parsed_res.get("payouts") or {"win": {}, "place": {}, "wide": {}}
                 if len(fins) >= 3:
                     results = [x for x in results if not (x.get("venue") == v["name"] and int(x.get("raceNo") or 0) == rno)]
-                    results.append({"venue": v["name"], "raceNo": rno, "surface": r.get("surface"), "finishes": fins})
+                    results.append(
+                        {
+                            "venue": v["name"],
+                            "raceNo": rno,
+                            "raceId": r.get("raceId"),
+                            "surface": r.get("surface"),
+                            "finishes": fins,
+                            "payouts": payouts,
+                        }
+                    )
                     done_keys.add((v["name"], rno))
                     fetched += 1
     if fetched > 0:

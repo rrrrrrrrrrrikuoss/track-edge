@@ -416,8 +416,116 @@ def parse_nk_odds_api(raw_text: str) -> dict[str, Any]:
     return {"announced": len(odds_map) > 0, "oddsMap": odds_map}
 
 
+def _extract_payout_yens(td: Any) -> list[int]:
+    if td is None:
+        return []
+    text = td.get_text("\n", strip=True)
+    yens: list[int] = []
+    for m in re.finditer(r"([\d,]+)\s*円", text):
+        try:
+            yens.append(int(m.group(1).replace(",", "")))
+        except Exception:
+            pass
+    if yens:
+        return yens
+    for line in text.splitlines():
+        m = re.search(r"[\d,]+", line)
+        if m:
+            try:
+                yens.append(int(m.group(0).replace(",", "")))
+            except Exception:
+                pass
+    return yens
+
+
+def _extract_single_numbers(td: Any) -> list[int]:
+    if td is None:
+        return []
+    nums: list[int] = []
+    # race.netkeiba.com: <div><span>4</span></div> per horse
+    divs = td.find_all("div", recursive=False)
+    if divs:
+        for d in divs:
+            m = re.search(r"\d+", norm(d.get_text(" ", strip=True)))
+            if m:
+                nums.append(int(m.group(0)))
+        if nums:
+            return nums
+    # Fallback: split by <br> or newlines
+    text = td.get_text("\n", strip=True)
+    for line in text.splitlines():
+        m = re.search(r"\d+", norm(line))
+        if m:
+            nums.append(int(m.group(0)))
+    return nums
+
+
+def _extract_pair_numbers(td: Any) -> list[tuple[int, int]]:
+    if td is None:
+        return []
+    pairs: list[tuple[int, int]] = []
+    # race.netkeiba.com: one <ul> per wide combination
+    uls = td.find_all("ul")
+    if uls:
+        for ul in uls:
+            ns = [int(x) for x in re.findall(r"\d+", norm(ul.get_text(" ", strip=True)))]
+            if len(ns) >= 2:
+                a, b = sorted(ns[:2])
+                pairs.append((a, b))
+        if pairs:
+            return pairs
+    # Fallback: <br>-separated lines such as "2 - 4"
+    for br in td.find_all("br"):
+        br.replace_with("\n")
+    text = td.get_text("", strip=False)
+    for line in text.splitlines():
+        ns = [int(x) for x in re.findall(r"\d+", norm(line))]
+        if len(ns) >= 2:
+            a, b = sorted(ns[:2])
+            pairs.append((a, b))
+    return pairs
+
+
+def _parse_nk_payouts(soup: BeautifulSoup) -> dict[str, dict[str, int]]:
+    payouts: dict[str, dict[str, int]] = {"win": {}, "place": {}, "wide": {}}
+    tables = soup.select("table.Payout_Detail_Table, table.pay_table_01")
+    for tb in tables:
+        for tr in tb.find_all("tr"):
+            th = tr.find("th")
+            if not th:
+                continue
+            label = norm(th.get_text(" ", strip=True))
+            classes = " ".join(tr.get("class") or [])
+            res_td = tr.find("td", class_=re.compile(r"Result"))
+            pay_td = tr.find("td", class_=re.compile(r"Payout"))
+            if res_td is None or pay_td is None:
+                tds = tr.find_all("td")
+                if len(tds) >= 2:
+                    res_td = res_td or tds[0]
+                    pay_td = pay_td or tds[1]
+            if res_td is None or pay_td is None:
+                continue
+
+            if "Tansho" in classes or "単勝" in label:
+                nums = _extract_single_numbers(res_td)
+                yens = _extract_payout_yens(pay_td)
+                for n, y in zip(nums, yens):
+                    payouts["win"][str(n)] = y
+            elif "Fukusho" in classes or "複勝" in label:
+                nums = _extract_single_numbers(res_td)
+                yens = _extract_payout_yens(pay_td)
+                for n, y in zip(nums, yens):
+                    payouts["place"][str(n)] = y
+            elif "Wide" in classes or "ワイド" in label:
+                pairs = _extract_pair_numbers(res_td)
+                yens = _extract_payout_yens(pay_td)
+                for (a, b), y in zip(pairs, yens):
+                    payouts["wide"][f"{a}-{b}"] = y
+    return payouts
+
+
 def parse_nk_result(html: str) -> dict[str, Any]:
-    """Parse netkeiba result.html for leak-free same-day bias."""
+    """Parse netkeiba result.html for leak-free same-day bias and confirmed payouts."""
     soup = BeautifulSoup(html, "lxml")
     finishes: list[dict[str, Any]] = []
     for tr in soup.select("table.RaceTable01 tr.HorseList, table.ResultTable01 tr"):
@@ -438,6 +546,11 @@ def parse_nk_result(html: str) -> dict[str, Any]:
             number = int(m_n.group(0)) if m_n else None
         if number is None:
             continue
+        name_el = (
+            tr.select_one("span.Horse_Name a, span.Horse_Name, td.Horse_Info a, td.Horse_Name a")
+            or tr.find("a", href=re.compile(r"/horse/\d+"))
+        )
+        horse_name = norm(name_el.get_text()) if name_el else ""
         pop_el = tr.find(class_=re.compile(r"OddsPeople"))
         m_p = re.search(r"\d+", norm(pop_el.get_text())) if pop_el else None
         pass_el = tr.find(class_=re.compile(r"PassageRate|Passing"))
@@ -446,8 +559,18 @@ def parse_nk_result(html: str) -> dict[str, Any]:
             m_c4r = re.search(r"(\d{1,2}(?:-\d{1,2})*)", norm(pass_el.get_text()))
             if m_c4r:
                 c4_res = int(m_c4r.group(1).split("-")[-1])
-        finishes.append({"finish": finish, "frame": frame, "number": number, "popularity": int(m_p.group(0)) if m_p else None, "c4": c4_res})
-    return {"finishes": finishes}
+        finishes.append(
+            {
+                "finish": finish,
+                "frame": frame,
+                "number": number,
+                "name": horse_name,
+                "popularity": int(m_p.group(0)) if m_p else None,
+                "c4": c4_res,
+            }
+        )
+    payouts = _parse_nk_payouts(soup)
+    return {"finishes": finishes, "payouts": payouts}
 
 
 def inspect_html_compact(html: str, max_tables: int = 2) -> str:
