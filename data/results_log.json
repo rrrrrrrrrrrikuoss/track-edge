@@ -1119,7 +1119,7 @@
       }
     },
     "2026-12-27": {
-      "updated_at": "2026-12-27T01:07:03+09:00",
+      "updated_at": "2026-12-27T06:07:05+09:00",
       "baba": {
         "中山": {
           "turf": "稍重",
@@ -1261,7 +1261,7 @@
               "horse_name": "スティンガ-グラス",
               "jockey": "マ-カ",
               "pop": 14,
-              "win_odds": 79.4,
+              "win_odds": 77.1,
               "gate_ratio": 0.5625,
               "ability": 50.2,
               "pace": 48.8,
@@ -1279,7 +1279,7 @@
                 "horses": [
                   9
                 ],
-                "pre_odds": 79.4
+                "pre_odds": 77.1
               }
             ]
           },
@@ -1295,7 +1295,7 @@
                 "horse_name": "スティンガ-グラス",
                 "jockey": "マ-カ",
                 "pop": 14,
-                "win_odds": 79.4,
+                "win_odds": 77.1,
                 "gate_ratio": 0.5625,
                 "ability": 50.2,
                 "pace": 48.8,
@@ -1313,7 +1313,7 @@
                   "horses": [
                     9
                   ],
-                  "pre_odds": 79.4
+                  "pre_odds": 77.1
                 }
               ]
             }
@@ -1340,7 +1340,7 @@
               "horse_name": "パフュ-ムセント",
               "jockey": "池添",
               "pop": 7,
-              "win_odds": 11.3,
+              "win_odds": 12.4,
               "gate_ratio": 0.75,
               "ability": 58.7,
               "pace": 55.4,
@@ -1381,7 +1381,7 @@
                 "horse_name": "パフュ-ムセント",
                 "jockey": "池添",
                 "pop": 7,
-                "win_odds": 11.3,
+                "win_odds": 12.4,
                 "gate_ratio": 0.75,
                 "ability": 58.7,
                 "pace": 55.4,
