@@ -1,7 +1,7 @@
 {
   "days": {
     "2026-12-26": {
-      "updated_at": "2026-12-26T08:03:13+09:00",
+      "updated_at": "2026-12-26T11:04:28+09:00",
       "baba": {
         "中山": {
           "turf": "重",
@@ -42,7 +42,7 @@
               "horse_name": "ラニアケア",
               "jockey": "ルメ-",
               "pop": 1,
-              "win_odds": 3.4,
+              "win_odds": 3.0,
               "gate_ratio": 0.2222,
               "ability": 70.1,
               "pace": 68.9,
@@ -85,7 +85,7 @@
                 "horse_name": "ラニアケア",
                 "jockey": "ルメ-",
                 "pop": 1,
-                "win_odds": 3.4,
+                "win_odds": 3.0,
                 "gate_ratio": 0.2222,
                 "ability": 70.1,
                 "pace": 68.9,
@@ -142,8 +142,8 @@
               "horse_no": 11,
               "horse_name": "ヴィジョンメ-カ-",
               "jockey": "津村",
-              "pop": 9,
-              "win_odds": 23.3,
+              "pop": 7,
+              "win_odds": 14.8,
               "gate_ratio": 0.6111,
               "ability": 55.4,
               "pace": 54.7,
@@ -161,7 +161,7 @@
                 "horses": [
                   11
                 ],
-                "pre_odds": 23.3
+                "pre_odds": 14.8
               }
             ]
           },
@@ -176,8 +176,8 @@
                 "horse_no": 11,
                 "horse_name": "ヴィジョンメ-カ-",
                 "jockey": "津村",
-                "pop": 9,
-                "win_odds": 23.3,
+                "pop": 7,
+                "win_odds": 14.8,
                 "gate_ratio": 0.6111,
                 "ability": 55.4,
                 "pace": 54.7,
@@ -195,7 +195,7 @@
                   "horses": [
                     11
                   ],
-                  "pre_odds": 23.3
+                  "pre_odds": 14.8
                 }
               ]
             },
@@ -208,8 +208,8 @@
                 "horse_no": 11,
                 "horse_name": "ヴィジョンメ-カ-",
                 "jockey": "津村",
-                "pop": 9,
-                "win_odds": 23.3,
+                "pop": 7,
+                "win_odds": 14.8,
                 "gate_ratio": 0.6111,
                 "ability": 55.4,
                 "pace": 54.7,
@@ -248,7 +248,7 @@
               "horse_name": "ノラリクラリ",
               "jockey": "佐々木",
               "pop": 10,
-              "win_odds": 21.8,
+              "win_odds": 16.1,
               "gate_ratio": 0.9375,
               "ability": 60.2,
               "pace": 70.5,
@@ -294,7 +294,7 @@
                 "horse_name": "ノラリクラリ",
                 "jockey": "佐々木",
                 "pop": 10,
-                "win_odds": 21.8,
+                "win_odds": 16.1,
                 "gate_ratio": 0.9375,
                 "ability": 60.2,
                 "pace": 70.5,
@@ -338,8 +338,8 @@
                 "horse_no": 12,
                 "horse_name": "サトノパトリオット",
                 "jockey": "ルメ-",
-                "pop": 7,
-                "win_odds": 13.0,
+                "pop": 6,
+                "win_odds": 11.8,
                 "gate_ratio": 0.75,
                 "ability": 62.3,
                 "pace": 52.4,
@@ -450,7 +450,85 @@
                 }
               ]
             }
-          ]
+          ],
+          "result": {
+            "finished": true,
+            "axis_finish": 10,
+            "top3": [
+              {
+                "finish": 1,
+                "horse_no": 3,
+                "horse_name": "デュアルサイン",
+                "pop": 1
+              },
+              {
+                "finish": 2,
+                "horse_no": 4,
+                "horse_name": "ワイドジ-ガ-",
+                "pop": 2
+              },
+              {
+                "finish": 3,
+                "horse_no": 15,
+                "horse_name": "ベルセルク",
+                "pop": 9
+              }
+            ],
+            "payouts": {
+              "win": {
+                "3": 270
+              },
+              "place": {
+                "3": 140,
+                "4": 170,
+                "15": 960
+              },
+              "wide": {
+                "3-4": 350,
+                "3-15": 2800,
+                "4-15": 3710
+              }
+            },
+            "bet_results": [
+              {
+                "type": "wide",
+                "key": "11-18",
+                "hit": false,
+                "payout_100": 0
+              },
+              {
+                "type": "wide",
+                "key": "3-11",
+                "hit": false,
+                "payout_100": 0
+              }
+            ],
+            "stake_100": 200,
+            "return_100": 0,
+            "pick_results": [
+              {
+                "strategy": "contrarian",
+                "axis_horse_no": 11,
+                "axis_finish": 10,
+                "bet_results": [
+                  {
+                    "type": "wide",
+                    "key": "11-18",
+                    "hit": false,
+                    "payout_100": 0
+                  },
+                  {
+                    "type": "wide",
+                    "key": "3-11",
+                    "hit": false,
+                    "payout_100": 0
+                  }
+                ],
+                "stake_100": 200,
+                "return_100": 0
+              }
+            ]
+          }
         },
         "202609050712": {
           "meta": {
@@ -472,8 +550,8 @@
               "horse_no": 2,
               "horse_name": "ノンブルド-ル",
               "jockey": "マ-カ",
-              "pop": 6,
-              "win_odds": 15.9,
+              "pop": 5,
+              "win_odds": 10.9,
               "gate_ratio": 0.1176,
               "ability": 66.6,
               "pace": 63.5,
@@ -513,8 +591,8 @@
                 "horse_no": 2,
                 "horse_name": "ノンブルド-ル",
                 "jockey": "マ-カ",
-                "pop": 6,
-                "win_odds": 15.9,
+                "pop": 5,
+                "win_odds": 10.9,
                 "gate_ratio": 0.1176,
                 "ability": 66.6,
                 "pace": 63.5,
@@ -541,6 +619,102 @@
                   "horses": [
                     2,
                     14
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        },
+        "202609050704": {
+          "meta": {
+            "date": "2026-12-26",
+            "race_id": "202609050704",
+            "venue": "阪神",
+            "race_no": 4,
+            "title": "2歳未勝利",
+            "surface": "芝",
+            "distance": 1800,
+            "going": "稍重",
+            "field_size": 18,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "contrarian",
+            "tags": [],
+            "axis": {
+              "horse_no": 8,
+              "horse_name": "ジ-ティ-ギャング",
+              "jockey": "川田",
+              "pop": 2,
+              "win_odds": 3.7,
+              "gate_ratio": 0.4444,
+              "ability": 65.1,
+              "pace": 59.4,
+              "contrarian": 67.8,
+              "ts_rank": "A",
+              "ts_val": 1.4,
+              "js_rank": "B",
+              "js_val": 0.96,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "8-12",
+                "horses": [
+                  8,
+                  12
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "7-8",
+                "horses": [
+                  7,
+                  8
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "contrarian",
+              "tags": [],
+              "axis": {
+                "horse_no": 8,
+                "horse_name": "ジ-ティ-ギャング",
+                "jockey": "川田",
+                "pop": 2,
+                "win_odds": 3.7,
+                "gate_ratio": 0.4444,
+                "ability": 65.1,
+                "pace": 59.4,
+                "contrarian": 67.8,
+                "ts_rank": "A",
+                "ts_val": 1.4,
+                "js_rank": "B",
+                "js_val": 0.96,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "8-12",
+                  "horses": [
+                    8,
+                    12
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "7-8",
+                  "horses": [
+                    7,
+                    8
                   ],
                   "pre_odds": null
                 }
