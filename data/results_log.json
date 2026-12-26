@@ -1117,6 +1117,305 @@
           }
         }
       }
+    },
+    "2026-12-27": {
+      "updated_at": "2026-12-27T01:07:03+09:00",
+      "baba": {
+        "中山": {
+          "turf": "稍重",
+          "dirt": "重",
+          "cushion": null,
+          "moistureTurf": null,
+          "moistureDirt": null
+        },
+        "阪神": {
+          "turf": "稍重",
+          "dirt": "重",
+          "cushion": null,
+          "moistureTurf": null,
+          "moistureDirt": null
+        }
+      },
+      "races": {
+        "202606050809": {
+          "meta": {
+            "date": "2026-12-27",
+            "race_id": "202606050809",
+            "venue": "中山",
+            "race_no": 9,
+            "title": "グッドラック",
+            "surface": "芝",
+            "distance": 2500,
+            "going": "稍重",
+            "field_size": 14,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "js_pace",
+            "tags": [
+              "道悪ブースト"
+            ],
+            "axis": {
+              "horse_no": 5,
+              "horse_name": "エ-デルゼ-レ",
+              "jockey": "Ｃデム",
+              "pop": 1,
+              "win_odds": 3.8,
+              "gate_ratio": 0.3571,
+              "ability": 69.3,
+              "pace": 63.3,
+              "contrarian": 60.4,
+              "ts_rank": "A",
+              "ts_val": 1.37,
+              "js_rank": "S",
+              "js_val": 1.24,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "5-14",
+                "horses": [
+                  5,
+                  14
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "5-12",
+                "horses": [
+                  5,
+                  12
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "js_pace",
+              "tags": [
+                "道悪ブースト"
+              ],
+              "axis": {
+                "horse_no": 5,
+                "horse_name": "エ-デルゼ-レ",
+                "jockey": "Ｃデム",
+                "pop": 1,
+                "win_odds": 3.8,
+                "gate_ratio": 0.3571,
+                "ability": 69.3,
+                "pace": 63.3,
+                "contrarian": 60.4,
+                "ts_rank": "A",
+                "ts_val": 1.37,
+                "js_rank": "S",
+                "js_val": 1.24,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "5-14",
+                  "horses": [
+                    5,
+                    14
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "5-12",
+                  "horses": [
+                    5,
+                    12
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        },
+        "202606050811": {
+          "meta": {
+            "date": "2026-12-27",
+            "race_id": "202606050811",
+            "venue": "中山",
+            "race_no": 11,
+            "title": "有馬記念",
+            "surface": "芝",
+            "distance": 2500,
+            "going": "稍重",
+            "field_size": 16,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "long_js_hole",
+            "tags": [
+              "芝1800m超",
+              "JS1位穴"
+            ],
+            "axis": {
+              "horse_no": 9,
+              "horse_name": "スティンガ-グラス",
+              "jockey": "マ-カ",
+              "pop": 14,
+              "win_odds": 79.4,
+              "gate_ratio": 0.5625,
+              "ability": 50.2,
+              "pace": 48.8,
+              "contrarian": 54.6,
+              "ts_rank": "B",
+              "ts_val": 1.32,
+              "js_rank": "S",
+              "js_val": 1.28,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "win",
+                "key": "9",
+                "horses": [
+                  9
+                ],
+                "pre_odds": 79.4
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "long_js_hole",
+              "tags": [
+                "芝1800m超",
+                "JS1位穴"
+              ],
+              "axis": {
+                "horse_no": 9,
+                "horse_name": "スティンガ-グラス",
+                "jockey": "マ-カ",
+                "pop": 14,
+                "win_odds": 79.4,
+                "gate_ratio": 0.5625,
+                "ability": 50.2,
+                "pace": 48.8,
+                "contrarian": 54.6,
+                "ts_rank": "B",
+                "ts_val": 1.32,
+                "js_rank": "S",
+                "js_val": 1.28,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "win",
+                  "key": "9",
+                  "horses": [
+                    9
+                  ],
+                  "pre_odds": 79.4
+                }
+              ]
+            }
+          ]
+        },
+        "202609050810": {
+          "meta": {
+            "date": "2026-12-27",
+            "race_id": "202609050810",
+            "venue": "阪神",
+            "race_no": 10,
+            "title": "サンクフルS",
+            "surface": "芝",
+            "distance": 2000,
+            "going": "稍重",
+            "field_size": 12,
+            "pace_regime": "ハイ"
+          },
+          "pick": {
+            "strategy": "contrarian",
+            "tags": [],
+            "axis": {
+              "horse_no": 9,
+              "horse_name": "パフュ-ムセント",
+              "jockey": "池添",
+              "pop": 7,
+              "win_odds": 11.3,
+              "gate_ratio": 0.75,
+              "ability": 58.7,
+              "pace": 55.4,
+              "contrarian": 65.5,
+              "ts_rank": "S",
+              "ts_val": 1.68,
+              "js_rank": "B",
+              "js_val": 1.07,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "1-9",
+                "horses": [
+                  1,
+                  9
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "3-9",
+                "horses": [
+                  3,
+                  9
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "contrarian",
+              "tags": [],
+              "axis": {
+                "horse_no": 9,
+                "horse_name": "パフュ-ムセント",
+                "jockey": "池添",
+                "pop": 7,
+                "win_odds": 11.3,
+                "gate_ratio": 0.75,
+                "ability": 58.7,
+                "pace": 55.4,
+                "contrarian": 65.5,
+                "ts_rank": "S",
+                "ts_val": 1.68,
+                "js_rank": "B",
+                "js_val": 1.07,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "1-9",
+                  "horses": [
+                    1,
+                    9
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "3-9",
+                  "horses": [
+                    3,
+                    9
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   }
 }
