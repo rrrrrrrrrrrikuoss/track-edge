@@ -1119,7 +1119,7 @@
       }
     },
     "2026-12-27": {
-      "updated_at": "2026-12-27T06:07:05+09:00",
+      "updated_at": "2026-12-27T12:28:01+09:00",
       "baba": {
         "中山": {
           "turf": "稍重",
@@ -1129,8 +1129,8 @@
           "moistureDirt": null
         },
         "阪神": {
-          "turf": "稍重",
-          "dirt": "重",
+          "turf": "良",
+          "dirt": "稍重",
           "cushion": null,
           "moistureTurf": null,
           "moistureDirt": null
@@ -1160,7 +1160,7 @@
               "horse_name": "エ-デルゼ-レ",
               "jockey": "Ｃデム",
               "pop": 1,
-              "win_odds": 3.8,
+              "win_odds": 3.9,
               "gate_ratio": 0.3571,
               "ability": 69.3,
               "pace": 63.3,
@@ -1203,7 +1203,7 @@
                 "horse_name": "エ-デルゼ-レ",
                 "jockey": "Ｃデム",
                 "pop": 1,
-                "win_odds": 3.8,
+                "win_odds": 3.9,
                 "gate_ratio": 0.3571,
                 "ability": 69.3,
                 "pace": 63.3,
@@ -1261,7 +1261,7 @@
               "horse_name": "スティンガ-グラス",
               "jockey": "マ-カ",
               "pop": 14,
-              "win_odds": 77.1,
+              "win_odds": 80.9,
               "gate_ratio": 0.5625,
               "ability": 50.2,
               "pace": 48.8,
@@ -1279,7 +1279,7 @@
                 "horses": [
                   9
                 ],
-                "pre_odds": 77.1
+                "pre_odds": 80.9
               }
             ]
           },
@@ -1295,7 +1295,7 @@
                 "horse_name": "スティンガ-グラス",
                 "jockey": "マ-カ",
                 "pop": 14,
-                "win_odds": 77.1,
+                "win_odds": 80.9,
                 "gate_ratio": 0.5625,
                 "ability": 50.2,
                 "pace": 48.8,
@@ -1313,7 +1313,7 @@
                   "horses": [
                     9
                   ],
-                  "pre_odds": 77.1
+                  "pre_odds": 80.9
                 }
               ]
             }
@@ -1340,7 +1340,7 @@
               "horse_name": "パフュ-ムセント",
               "jockey": "池添",
               "pop": 7,
-              "win_odds": 12.4,
+              "win_odds": 12.6,
               "gate_ratio": 0.75,
               "ability": 58.7,
               "pace": 55.4,
@@ -1381,7 +1381,7 @@
                 "horse_name": "パフュ-ムセント",
                 "jockey": "池添",
                 "pop": 7,
-                "win_odds": 12.4,
+                "win_odds": 12.6,
                 "gate_ratio": 0.75,
                 "ability": 58.7,
                 "pace": 55.4,
@@ -1408,6 +1408,106 @@
                   "horses": [
                     3,
                     9
+                  ],
+                  "pre_odds": null
+                }
+              ]
+            }
+          ]
+        },
+        "202609050809": {
+          "meta": {
+            "date": "2026-12-27",
+            "race_id": "202609050809",
+            "venue": "阪神",
+            "race_no": 9,
+            "title": "フォ-チュン",
+            "surface": "芝",
+            "distance": 1600,
+            "going": "稍重",
+            "field_size": 14,
+            "pace_regime": "スロー"
+          },
+          "pick": {
+            "strategy": "contrarian",
+            "tags": [
+              "相手繰り上げ"
+            ],
+            "axis": {
+              "horse_no": 2,
+              "horse_name": "リカントロポ",
+              "jockey": "吉村",
+              "pop": 2,
+              "win_odds": 5.8,
+              "gate_ratio": 0.1429,
+              "ability": 57.7,
+              "pace": 57.4,
+              "contrarian": 67.5,
+              "ts_rank": "A",
+              "ts_val": 1.35,
+              "js_rank": "C",
+              "js_val": 0.86,
+              "kill_tags": []
+            },
+            "bets": [
+              {
+                "type": "wide",
+                "key": "2-4",
+                "horses": [
+                  2,
+                  4
+                ],
+                "pre_odds": null
+              },
+              {
+                "type": "wide",
+                "key": "2-10",
+                "horses": [
+                  2,
+                  10
+                ],
+                "pre_odds": null
+              }
+            ]
+          },
+          "picks": [
+            {
+              "strategy": "contrarian",
+              "tags": [
+                "相手繰り上げ"
+              ],
+              "axis": {
+                "horse_no": 2,
+                "horse_name": "リカントロポ",
+                "jockey": "吉村",
+                "pop": 2,
+                "win_odds": 5.8,
+                "gate_ratio": 0.1429,
+                "ability": 57.7,
+                "pace": 57.4,
+                "contrarian": 67.5,
+                "ts_rank": "A",
+                "ts_val": 1.35,
+                "js_rank": "C",
+                "js_val": 0.86,
+                "kill_tags": []
+              },
+              "bets": [
+                {
+                  "type": "wide",
+                  "key": "2-4",
+                  "horses": [
+                    2,
+                    4
+                  ],
+                  "pre_odds": null
+                },
+                {
+                  "type": "wide",
+                  "key": "2-10",
+                  "horses": [
+                    2,
+                    10
                   ],
                   "pre_odds": null
                 }
