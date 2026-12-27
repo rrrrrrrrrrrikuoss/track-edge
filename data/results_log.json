@@ -1119,7 +1119,7 @@
       }
     },
     "2026-12-27": {
-      "updated_at": "2026-12-27T12:28:01+09:00",
+      "updated_at": "2026-12-27T23:19:07+09:00",
       "baba": {
         "中山": {
           "turf": "稍重",
@@ -1235,7 +1235,85 @@
                 }
               ]
             }
-          ]
+          ],
+          "result": {
+            "finished": true,
+            "axis_finish": 4,
+            "top3": [
+              {
+                "finish": 1,
+                "horse_no": 8,
+                "horse_name": "イブキ",
+                "pop": 3
+              },
+              {
+                "finish": 2,
+                "horse_no": 12,
+                "horse_name": "ジュンライデン",
+                "pop": 9
+              },
+              {
+                "finish": 3,
+                "horse_no": 6,
+                "horse_name": "カレンラップスタ-",
+                "pop": 5
+              }
+            ],
+            "payouts": {
+              "win": {
+                "8": 500
+              },
+              "place": {
+                "8": 200,
+                "12": 620,
+                "6": 310
+              },
+              "wide": {
+                "8-12": 2010,
+                "6-8": 930,
+                "6-12": 3700
+              }
+            },
+            "bet_results": [
+              {
+                "type": "wide",
+                "key": "5-14",
+                "hit": false,
+                "payout_100": 0
+              },
+              {
+                "type": "wide",
+                "key": "5-12",
+                "hit": false,
+                "payout_100": 0
+              }
+            ],
+            "stake_100": 200,
+            "return_100": 0,
+            "pick_results": [
+              {
+                "strategy": "js_pace",
+                "axis_horse_no": 5,
+                "axis_finish": 4,
+                "bet_results": [
+                  {
+                    "type": "wide",
+                    "key": "5-14",
+                    "hit": false,
+                    "payout_100": 0
+                  },
+                  {
+                    "type": "wide",
+                    "key": "5-12",
+                    "hit": false,
+                    "payout_100": 0
+                  }
+                ],
+                "stake_100": 200,
+                "return_100": 0
+              }
+            ]
+          }
         },
         "202606050811": {
           "meta": {
@@ -1317,7 +1395,73 @@
                 }
               ]
             }
-          ]
+          ],
+          "result": {
+            "finished": true,
+            "axis_finish": 7,
+            "top3": [
+              {
+                "finish": 1,
+                "horse_no": 1,
+                "horse_name": "クロワデュノ-ル",
+                "pop": 1
+              },
+              {
+                "finish": 2,
+                "horse_no": 15,
+                "horse_name": "バステ-ル",
+                "pop": 8
+              },
+              {
+                "finish": 3,
+                "horse_no": 2,
+                "horse_name": "ダノンデサイル",
+                "pop": 2
+              }
+            ],
+            "payouts": {
+              "win": {
+                "1": 400
+              },
+              "place": {
+                "1": 170,
+                "15": 320,
+                "2": 160
+              },
+              "wide": {
+                "1-15": 1130,
+                "1-2": 380,
+                "2-15": 760
+              }
+            },
+            "bet_results": [
+              {
+                "type": "win",
+                "key": "9",
+                "hit": false,
+                "payout_100": 0
+              }
+            ],
+            "stake_100": 100,
+            "return_100": 0,
+            "pick_results": [
+              {
+                "strategy": "long_js_hole",
+                "axis_horse_no": 9,
+                "axis_finish": 7,
+                "bet_results": [
+                  {
+                    "type": "win",
+                    "key": "9",
+                    "hit": false,
+                    "payout_100": 0
+                  }
+                ],
+                "stake_100": 100,
+                "return_100": 0
+              }
+            ]
+          }
         },
         "202609050810": {
           "meta": {
@@ -1413,7 +1557,85 @@
                 }
               ]
             }
-          ]
+          ],
+          "result": {
+            "finished": true,
+            "axis_finish": 2,
+            "top3": [
+              {
+                "finish": 1,
+                "horse_no": 7,
+                "horse_name": "ゴッドエスパ-ダ",
+                "pop": 5
+              },
+              {
+                "finish": 2,
+                "horse_no": 9,
+                "horse_name": "パフュ-ムセント",
+                "pop": 6
+              },
+              {
+                "finish": 3,
+                "horse_no": 12,
+                "horse_name": "クルミナ-レ",
+                "pop": 2
+              }
+            ],
+            "payouts": {
+              "win": {
+                "7": 1010
+              },
+              "place": {
+                "7": 320,
+                "9": 280,
+                "12": 160
+              },
+              "wide": {
+                "7-9": 1670,
+                "7-12": 830,
+                "9-12": 700
+              }
+            },
+            "bet_results": [
+              {
+                "type": "wide",
+                "key": "1-9",
+                "hit": false,
+                "payout_100": 0
+              },
+              {
+                "type": "wide",
+                "key": "3-9",
+                "hit": false,
+                "payout_100": 0
+              }
+            ],
+            "stake_100": 200,
+            "return_100": 0,
+            "pick_results": [
+              {
+                "strategy": "contrarian",
+                "axis_horse_no": 9,
+                "axis_finish": 2,
+                "bet_results": [
+                  {
+                    "type": "wide",
+                    "key": "1-9",
+                    "hit": false,
+                    "payout_100": 0
+                  },
+                  {
+                    "type": "wide",
+                    "key": "3-9",
+                    "hit": false,
+                    "payout_100": 0
+                  }
+                ],
+                "stake_100": 200,
+                "return_100": 0
+              }
+            ]
+          }
         },
         "202609050809": {
           "meta": {
@@ -1513,7 +1735,85 @@
                 }
               ]
             }
-          ]
+          ],
+          "result": {
+            "finished": true,
+            "axis_finish": 9,
+            "top3": [
+              {
+                "finish": 1,
+                "horse_no": 10,
+                "horse_name": "サ-ディンラン",
+                "pop": 1
+              },
+              {
+                "finish": 2,
+                "horse_no": 12,
+                "horse_name": "セルズパワ-",
+                "pop": 12
+              },
+              {
+                "finish": 3,
+                "horse_no": 1,
+                "horse_name": "オ-シャントライブ",
+                "pop": 6
+              }
+            ],
+            "payouts": {
+              "win": {
+                "10": 380
+              },
+              "place": {
+                "10": 170,
+                "12": 940,
+                "1": 260
+              },
+              "wide": {
+                "10-12": 2690,
+                "1-10": 680,
+                "1-12": 6040
+              }
+            },
+            "bet_results": [
+              {
+                "type": "wide",
+                "key": "2-4",
+                "hit": false,
+                "payout_100": 0
+              },
+              {
+                "type": "wide",
+                "key": "2-10",
+                "hit": false,
+                "payout_100": 0
+              }
+            ],
+            "stake_100": 200,
+            "return_100": 0,
+            "pick_results": [
+              {
+                "strategy": "contrarian",
+                "axis_horse_no": 2,
+                "axis_finish": 9,
+                "bet_results": [
+                  {
+                    "type": "wide",
+                    "key": "2-4",
+                    "hit": false,
+                    "payout_100": 0
+                  },
+                  {
+                    "type": "wide",
+                    "key": "2-10",
+                    "hit": false,
+                    "payout_100": 0
+                  }
+                ],
+                "stake_100": 200,
+                "return_100": 0
+              }
+            ]
+          }
         }
       }
     }
